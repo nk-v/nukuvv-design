@@ -1,4 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
+import Cv from '../content/cv.mdx';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
-<Base title="CV — NUKUVV.DESIGN"><h1>CV</h1></Base>
+<Base title="CV — NUKUVV.DESIGN">
+  <article class="cv">
+    <h1>CV</h1>
+    <a class="pdf" href={`${base}/cv.pdf`} download>Download PDF</a>
+    <Cv />
+  </article>
+</Base>
+
+<style is:global>
+  .cv { max-width: 40rem; overflow-wrap: anywhere; }
+  .cv h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+  .cv h2 { font-size: 1rem; border-top: 1px solid #000; padding-top: 0.75rem; margin: 2.5rem 0 1rem; }
+  .cv ul { list-style: none; padding: 0; margin: 0; }
+  .cv li { margin-bottom: 0.5rem; }
+  .cv .pdf { display: inline-block; border: 1px solid #000; padding: 0.5rem 1rem; }
+  .cv .pdf:hover { background: #000; color: #fff; text-decoration: none; }
+</style>
