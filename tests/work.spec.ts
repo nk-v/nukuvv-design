@@ -84,5 +84,5 @@ test('open graph tags are present per work', async ({ page }) => {
   await expect(page).toHaveTitle(/Work 03/);
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /Work 03/);
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\S+/);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https:\/\/.+/);
 });

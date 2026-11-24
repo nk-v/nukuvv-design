@@ -10,6 +10,7 @@ export default defineConfig({
     url: `http://localhost:4321${base}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    env: { SITE_URL: process.env.SITE_URL ?? 'https://example.test' },
   },
   use: { baseURL: `http://localhost:4321${base}` },
 });
