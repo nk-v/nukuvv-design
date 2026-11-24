@@ -46,11 +46,12 @@ test('images are lazy loaded except the first media item', async ({ page }) => {
   await expect(page.locator('video[data-media]')).toHaveAttribute('preload', 'metadata');
 });
 
-test('instagram link-back is shown only when the work has one', async ({ page }) => {
-  await page.goto('work/work-02');
-  await expect(page.getByRole('link', { name: /instagram/i })).toHaveAttribute('href', /instagram\.com/);
-  await page.goto('work/work-03');
-  await expect(page.getByRole('link', { name: /instagram/i })).toHaveCount(0);
+test('every work links back to its original Instagram post', async ({ page }) => {
+  const posts = ['CzRC3hPNU53', 'DT71tvkgnZv', 'CyX6H4Jt4Q4', 'DKffCpdt5nA', 'DM_Bt3rt_W3', 'Cztuu-QNIA2', 'Cx2Ja_XNNnB'];
+  for (const [i, id] of posts.entries()) {
+    await page.goto(`work/work-0${i + 1}`);
+    await expect(page.getByRole('link', { name: /instagram/i })).toHaveAttribute('href', `https://www.instagram.com/p/${id}/`);
+  }
 });
 
 test('next/back links move between works and are absent at the ends', async ({ page }) => {
