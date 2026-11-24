@@ -1,0 +1,76 @@
+import { test, expect } from '@playwright/test';
+
+// Seeded fixture: work-02 has image + video + Instagram link; order is 01..07.
+test('gallery click-through opens the matching detail page', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('link', { name: 'Work 02' }).click();
+  await expect(page).toHaveURL(/\/work\/work-02\/?$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Work 02');
+});
+
+test('media is stacked full width in listed order and the video plays inline', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await page.goto('work/work-02');
+  const media = page.locator('[data-media]');
+  expect(await media.evaluateAll((els) => els.map((e) => e.tagName))).toEqual(['IMG', 'VIDEO']);
+  const boxes = await media.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()));
+  expect(boxes[0].width).toBeGreaterThan(900);
+  expect(boxes[1].width).toBeGreaterThan(900);
+  expect(boxes[1].top).toBeGreaterThanOrEqual(boxes[0].bottom - 1);
+
+  const video = page.locator('video[data-media]');
+  await expect(video).toHaveJSProperty('muted', true);
+  await expect(video).toHaveJSProperty('loop', true);
+  await video.scrollIntoViewIfNeeded();
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0)).toBe(true);
+});
+
+test('video controls appear on hover and videos pause when off-screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 600 });
+  await page.goto('work/work-02');
+  const video = page.locator('video[data-media]');
+  await video.scrollIntoViewIfNeeded();
+  await video.hover();
+  await expect(video).toHaveJSProperty('controls', true);
+  await page.mouse.move(0, 0);
+  await expect(video).toHaveJSProperty('controls', false);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator('h1').scrollIntoViewIfNeeded();
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+});
+
+test('images are lazy loaded except the first media item', async ({ page }) => {
+  await page.goto('work/work-01');
+  await expect(page.locator('img[data-media]').first()).not.toHaveAttribute('loading', 'lazy');
+  await page.goto('work/work-02');
+  await expect(page.locator('video[data-media]')).toHaveAttribute('preload', 'metadata');
+});
+
+test('instagram link-back is shown only when the work has one', async ({ page }) => {
+  await page.goto('work/work-02');
+  await expect(page.getByRole('link', { name: /instagram/i })).toHaveAttribute('href', /instagram\.com/);
+  await page.goto('work/work-03');
+  await expect(page.getByRole('link', { name: /instagram/i })).toHaveCount(0);
+});
+
+test('next/back links move between works and are absent at the ends', async ({ page }) => {
+  await page.goto('work/work-03');
+  await page.getByRole('link', { name: /next/i }).click();
+  await expect(page).toHaveURL(/\/work\/work-04\/?$/);
+  await page.getByRole('link', { name: /back/i }).click();
+  await expect(page).toHaveURL(/\/work\/work-03\/?$/);
+
+  await page.goto('work/work-01');
+  await expect(page.getByRole('link', { name: /back/i })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /next/i })).toHaveCount(1);
+  await page.goto('work/work-07');
+  await expect(page.getByRole('link', { name: /next/i })).toHaveCount(0);
+});
+
+test('open graph tags are present per work', async ({ page }) => {
+  await page.goto('work/work-03');
+  await expect(page).toHaveTitle(/Work 03/);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /Work 03/);
+  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\S+/);
+});
