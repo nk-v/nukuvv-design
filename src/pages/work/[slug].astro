@@ -1,10 +1,10 @@
 ---
-import { getCollection } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
+import { getSortedWorks, withBase } from '../../lib/works';
 
 export async function getStaticPaths() {
-  const works = (await getCollection('works')).sort((a, b) => a.data.order - b.data.order);
+  const works = await getSortedWorks();
   return works.map((work, i) => ({
     params: { slug: work.id },
     props: { work, prev: works[i - 1], next: works[i + 1] },
@@ -12,13 +12,12 @@ export async function getStaticPaths() {
 }
 
 const { work, prev, next } = Astro.props;
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const og = await getImage({ src: work.data.cover, width: 1200 });
 const poster = async (src?: any) => (src ? (await getImage({ src, width: 1600 })).src : undefined);
 const items = await Promise.all(
   work.data.media.map(async (m) =>
     m.type === 'video'
-      ? { ...m, url: `${base}/${m.src.replace(/^\//, '')}`, posterUrl: await poster(m.poster) }
+      ? { ...m, url: withBase(m.src), posterUrl: await poster(m.poster) }
       : m,
   ),
 );
@@ -33,14 +32,14 @@ const items = await Promise.all(
         m.type === 'image' ? (
           <Image data-media src={m.src} alt={m.alt ?? ''} widths={[800, 1200, 1600]} sizes="100vw" loading={i === 0 ? 'eager' : 'lazy'} />
         ) : (
-          <video data-media src={m.url} poster={m.posterUrl} muted loop playsinline preload="metadata" />
+          <video data-media tabindex="0" src={m.url} poster={m.posterUrl} muted loop playsinline preload="metadata" />
         ),
       )}
     </div>
     {work.data.instagram && <p><a href={work.data.instagram} rel="noopener" target="_blank">View on Instagram</a></p>}
     <nav class="pager">
-      {prev ? <a rel="prev" href={`${base}/work/${prev.id}`}>← Back</a> : <span />}
-      {next ? <a rel="next" href={`${base}/work/${next.id}`}>Next →</a> : <span />}
+      {prev ? <a rel="prev" href={withBase(`work/${prev.id}`)}>← Back</a> : <span />}
+      {next ? <a rel="next" href={withBase(`work/${next.id}`)}>Next →</a> : <span />}
     </nav>
   </article>
 </Base>
@@ -54,14 +53,19 @@ const items = await Promise.all(
       else v.pause();
     }
   }, { threshold: 0.25 });
+  const show = (v: HTMLVideoElement) => () => (v.controls = true);
+  const hide = (v: HTMLVideoElement) => () => (v.controls = false);
   videos.forEach((v) => {
     io.observe(v);
-    const show = () => (v.controls = true);
-    const hide = () => (v.controls = false);
-    v.addEventListener('mouseenter', show);
-    v.addEventListener('mouseleave', hide);
-    v.addEventListener('touchstart', show, { passive: true });
+    v.addEventListener('mouseenter', show(v));
+    v.addEventListener('mouseleave', hide(v));
+    v.addEventListener('focus', show(v));
+    v.addEventListener('blur', hide(v));
+    v.addEventListener('touchstart', show(v), { passive: true });
   });
+  document.addEventListener('touchstart', (e) => {
+    videos.forEach((v) => { if (e.target !== v) v.controls = false; });
+  }, { passive: true });
 </script>
 
 <style>

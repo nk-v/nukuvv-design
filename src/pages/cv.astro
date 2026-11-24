@@ -1,12 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import Cv from '../content/cv.mdx';
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+import { withBase } from '../lib/works';
 ---
 <Base title="CV — NUKUVV.DESIGN">
   <article class="cv">
     <h1>CV</h1>
-    <a class="pdf" href={`${base}/cv.pdf`} download>Download PDF</a>
+    <a class="pdf" href={withBase('cv.pdf')} download>Download PDF</a>
     <Cv />
   </article>
 </Base>

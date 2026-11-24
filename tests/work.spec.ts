@@ -34,6 +34,16 @@ test('video controls appear on hover and videos pause when off-screen', async ({
   await expect(video).toHaveJSProperty('controls', true);
   await page.mouse.move(0, 0);
   await expect(video).toHaveJSProperty('controls', false);
+
+  await video.focus();
+  await expect(video).toHaveJSProperty('controls', true);
+  await video.blur();
+  await expect(video).toHaveJSProperty('controls', false);
+
+  await video.dispatchEvent('touchstart');
+  await expect(video).toHaveJSProperty('controls', true);
+  await page.locator('h1').dispatchEvent('touchstart', { bubbles: true });
+  await expect(video).toHaveJSProperty('controls', false);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.locator('h1').scrollIntoViewIfNeeded();
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
@@ -50,7 +60,8 @@ test('every work links back to its original Instagram post', async ({ page }) =>
   const posts = ['CzRC3hPNU53', 'DT71tvkgnZv', 'CyX6H4Jt4Q4', 'DKffCpdt5nA', 'DM_Bt3rt_W3', 'Cztuu-QNIA2', 'Cx2Ja_XNNnB'];
   for (const [i, id] of posts.entries()) {
     await page.goto(`work/work-0${i + 1}`);
-    await expect(page.getByRole('link', { name: /instagram/i })).toHaveAttribute('href', `https://www.instagram.com/p/${id}/`);
+    const suffix = i === 1 || i === 3 ? '?img_index=1' : '';
+    await expect(page.getByRole('link', { name: /instagram/i })).toHaveAttribute('href', `https://www.instagram.com/p/${id}/${suffix}`);
   }
 });
 
