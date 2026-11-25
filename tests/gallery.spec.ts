@@ -17,6 +17,13 @@ test('gallery lists all 7 works in order', async ({ page }) => {
   await expect(items).toHaveCount(7);
   const titles = await items.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
   expect(titles).toEqual(expected.map((e) => e.title));
+  const positions = await items.evaluateAll((links) =>
+    links.map((link) => {
+      const { top, left } = link.getBoundingClientRect();
+      return { top, left };
+    }),
+  );
+  expect(positions).toEqual([...positions].sort((a, b) => a.top - b.top || a.left - b.left));
 });
 
 test('grid spans follow each work size', async ({ page }) => {

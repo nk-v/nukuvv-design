@@ -13,6 +13,7 @@ const ogUrl = ogImage ? abs(ogImage) : undefined;
     <title>{title}</title>
     <meta property="og:title" content={title} />
     <meta property="og:type" content={ogType} />
+    {Astro.site && <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />}
     {description && <meta property="og:description" content={description} />}
     {ogUrl && <meta property="og:image" content={ogUrl} />}
     <link rel="icon" href={withBase('favicon.svg')} type="image/svg+xml" />
@@ -54,13 +55,18 @@ const ogUrl = ogImage ? abs(ogImage) : undefined;
   a { color: inherit; text-decoration: none; }
   a:hover { text-decoration: underline; }
   .topbar {
-    position: fixed; top: 0; left: 0; right: 0;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1;
     display: flex; justify-content: space-between; align-items: center;
     padding: 1rem 1.5rem; background: #fff;
     transition: transform 0.2s;
   }
-  .topbar--hidden { transform: translateY(-100%); }
+  .topbar--hidden:not(:focus-within) { transform: translateY(-100%); }
   .topbar nav { display: flex; gap: 1.5rem; }
   .brand { font-weight: 700; }
   main { padding: 5rem 1.5rem 2rem; }
+  @media (max-width: 420px) {
+    .topbar { padding-inline: 1rem; font-size: 0.875rem; }
+    .topbar nav { gap: 0.75rem; }
+    main { padding-inline: 1rem; }
+  }
 </style>

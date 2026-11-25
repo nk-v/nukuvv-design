@@ -11,10 +11,6 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 env:
   # Default project URL. For the root domain (nukuvv.design) set BASE_PATH to "/" and SITE_URL to https://nukuvv.design.
   BASE_PATH: ${{ vars.BASE_PATH || '/nukuvv-design' }}
@@ -51,6 +47,9 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: [test, build]
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     environment:
       name: github-pages

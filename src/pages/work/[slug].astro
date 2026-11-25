@@ -12,7 +12,7 @@ export async function getStaticPaths() {
 }
 
 const { work, prev, next } = Astro.props;
-const og = await getImage({ src: work.data.cover, width: 1200 });
+const og = await getImage({ src: work.data.cover, width: 1200, format: 'jpeg' });
 const poster = async (src?: any) => (src ? (await getImage({ src, width: 1600 })).src : undefined);
 const items = await Promise.all(
   work.data.media.map(async (m) =>
@@ -28,11 +28,11 @@ const items = await Promise.all(
     {work.data.year && <p class="meta">{work.data.year}</p>}
     {work.data.description && <p class="meta">{work.data.description}</p>}
     <div class="stack">
-      {items.map((m, i) =>
+      {items.map((m) =>
         m.type === 'image' ? (
-          <Image data-media src={m.src} alt={m.alt ?? ''} widths={[800, 1200, 1600]} sizes="100vw" loading={i === 0 ? 'eager' : 'lazy'} />
+          <Image data-media src={m.src} alt={m.alt ?? ''} widths={[800, 1200, 1600]} sizes="100vw" loading="lazy" />
         ) : (
-          <video data-media tabindex="0" src={m.url} poster={m.posterUrl} muted loop playsinline preload="metadata" />
+          <video data-media controls tabindex="0" src={m.url} poster={m.posterUrl} muted loop playsinline preload="none" />
         ),
       )}
     </div>
@@ -52,10 +52,11 @@ const items = await Promise.all(
       if (e.isIntersecting) v.play().catch(() => {});
       else v.pause();
     }
-  }, { threshold: 0.25 });
+  });
   const show = (v: HTMLVideoElement) => () => (v.controls = true);
   const hide = (v: HTMLVideoElement) => () => (v.controls = false);
   videos.forEach((v) => {
+    v.controls = false;
     io.observe(v);
     v.addEventListener('mouseenter', show(v));
     v.addEventListener('mouseleave', hide(v));

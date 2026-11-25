@@ -5,7 +5,7 @@ import mdx from '@astrojs/mdx';
 const base = process.env.BASE_PATH ?? '/';
 
 export default defineConfig({
-  site: process.env.SITE_URL,
+  site: process.env.SITE_URL ?? (base === '/' ? 'https://nukuvv.design' : 'https://nk-v.github.io'),
   base,
   output: 'static',
   integrations: [mdx()],

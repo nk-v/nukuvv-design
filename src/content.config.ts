@@ -1,5 +1,13 @@
+import { statSync } from 'node:fs';
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+
+const videoSource = z.string()
+  .regex(/^videos(?:\/[a-zA-Z0-9_-]+)*\/[a-zA-Z0-9_.-]+\.(?:mp4|webm)$/, 'Use a WebM or MP4 path under public/videos.')
+  .pipe(z.string().refine(
+    (src) => statSync(`public/${src}`, { throwIfNoEntry: false })?.isFile(),
+    'Video file does not exist under public/.',
+  ));
 
 const works = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/works' }),
@@ -13,7 +21,7 @@ const works = defineCollection({
         .array(
           z.discriminatedUnion('type', [
             z.object({ type: z.literal('image'), src: image(), alt: z.string().optional() }),
-            z.object({ type: z.literal('video'), src: z.string().min(1), poster: image().optional() }),
+            z.object({ type: z.literal('video'), src: videoSource, poster: image().optional() }),
           ]),
         )
         .min(1),
