@@ -1,30 +1,15 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { getGalleryRows, referenceGalleryWidth } from '../lib/gallery-layout';
+import { galleryGap, getGalleryPlacements, referenceGalleryWidth } from '../lib/gallery-layout';
 import { getSortedWorks, withBase } from '../lib/works';
 
 const works = await getSortedWorks();
-const referenceGap = 8;
-const rows = getGalleryRows(works.map((work) => work.data), referenceGalleryWidth, referenceGap);
-const placements = rows.flatMap((row, index) => {
-  const coverWidth = referenceGalleryWidth - (row.length - 1) * referenceGap;
-  const available = `(100% - ${row.length - 1} * var(--gallery-gap))`;
-  let offset = 0;
-  return row.map((width, column) => {
-    const placement = {
-      '--row': index + 1,
-      '--width': `calc(${width / coverWidth} * ${available})`,
-      '--offset': `calc(${offset / coverWidth} * ${available} + ${column} * var(--gallery-gap))`,
-    };
-    offset += width;
-    return placement;
-  });
-});
+const placements = getGalleryPlacements(works.map((work) => work.data), referenceGalleryWidth);
 ---
 <Base>
   <h1 class="sr-only">Gallery</h1>
-  <ul class="grid" data-gallery>
+  <ul class="grid" data-gallery style={{ '--gallery-gap': `${galleryGap}px` }}>
     {works.map((w, index) => (
       <li
         class="cell"
@@ -43,47 +28,61 @@ const placements = rows.flatMap((row, index) => {
 </Base>
 
 <script>
-  import { getGalleryRows, type GalleryCover } from '../lib/gallery-layout';
+  import { getGalleryPlacements, isGallerySize, type GalleryCover } from '../lib/gallery-layout';
 
-  const grid = document.querySelector<HTMLElement>('[data-gallery]');
-  if (grid && typeof ResizeObserver !== 'undefined') {
+  function observeGallery(grid: HTMLElement) {
     const cells = Array.from(grid.querySelectorAll<HTMLElement>('.cell'));
-    const covers = cells.map((cell): GalleryCover => ({
-      size: cell.dataset.size as GalleryCover['size'],
-      aspectRatio: Number(cell.dataset.aspectRatio),
-      anchor: cell.dataset.anchor === 'row-start' ? 'row-start' : undefined,
-    }));
+    const covers = cells.map((cell): GalleryCover | undefined => {
+      const { size, aspectRatio: ratio, anchor } = cell.dataset;
+      const aspectRatio = Number(ratio);
+      if (!isGallerySize(size) || !Number.isFinite(aspectRatio) || aspectRatio <= 0) return;
+      return { size, aspectRatio, anchor: anchor === 'row-start' ? anchor : undefined };
+    });
+    if (!covers.every((cover) => cover !== undefined)) return;
     let lastWidth = 0;
 
-    const measure = (availableWidth: number) => {
+    const measure = (availableWidth = grid.getBoundingClientRect().width) => {
       if (availableWidth <= 0 || availableWidth === lastWidth) return;
       lastWidth = availableWidth;
-      const gap = Number.parseFloat(getComputedStyle(grid).columnGap);
-      const rows = getGalleryRows(covers, availableWidth, gap);
-      let index = 0;
-
-      for (const [rowIndex, row] of rows.entries()) {
-        let offset = 0;
-        for (const width of row) {
-          const cell = cells[index++];
-          cell.style.setProperty('--row', String(rowIndex + 1));
-          cell.style.setProperty('--width', `${width}px`);
-          cell.style.setProperty('--offset', `${offset}px`);
-          offset += width + gap;
+      const placements = getGalleryPlacements(covers, availableWidth);
+      for (const [index, placement] of placements.entries()) {
+        for (const [property, value] of Object.entries(placement)) {
+          cells[index].style.setProperty(property, value);
         }
       }
       grid.dataset.layout = 'measured';
     };
 
-    measure(grid.getBoundingClientRect().width);
-    new ResizeObserver(([entry]) => measure(entry.contentRect.width)).observe(grid);
+    measure();
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(([entry]) => measure(entry.contentRect.width)).observe(grid);
+    } else {
+      window.addEventListener('resize', () => measure(), { passive: true });
+    }
+  }
+
+  const grid = document.querySelector<HTMLElement>('[data-gallery]');
+  if (grid) {
+    observeGallery(grid);
+
+    const showTouchCaptions = (event: Event) => {
+      if ('pointerType' in event && event.pointerType === 'touch') grid.dataset.touchInput = '';
+    };
+    // Keep cards in place until a tap targets its link or the browser takes over scrolling.
+    document.addEventListener('click', showTouchCaptions);
+    document.addEventListener('pointercancel', showTouchCaptions);
+    document.addEventListener('pointermove', ({ pointerType }) => {
+      if (pointerType === 'mouse' || pointerType === 'pen') delete grid.dataset.touchInput;
+    }, { passive: true });
+    document.addEventListener('keydown', ({ key }) => {
+      if (key === 'Tab') delete grid.dataset.touchInput;
+    });
   }
 </script>
 
 <style>
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .grid {
-    --gallery-gap: 0.5rem;
     list-style: none; margin: 0; padding: 0;
     display: grid; gap: var(--gallery-gap);
     grid-template-columns: minmax(0, 1fr);
@@ -101,19 +100,13 @@ const placements = rows.flatMap((row, index) => {
     display: block; width: 100%; height: auto;
     aspect-ratio: var(--cover-ratio); object-fit: cover; background: #000;
   }
-  .title {
-    position: absolute; inset: auto 0 0 0; padding: 0.75rem;
-    background: #fff; color: #000; opacity: 0; transition: opacity 0.15s;
-  }
-  .cell a:hover .title, .cell a:focus-visible .title { opacity: 1; }
-  @media (hover: none) {
-    .title {
-      position: static;
-      display: block;
-      padding: 0.5rem 0;
-      opacity: 1;
-      overflow-wrap: anywhere;
+  .title { display: block; padding: 0.5rem 0; overflow-wrap: anywhere; }
+  @media (hover: hover) {
+    .grid:not([data-touch-input]) .title {
+      position: absolute; inset: auto 0 0 0; padding: 0.75rem;
+      background: #fff; color: #000; opacity: 0; transition: opacity 0.15s;
     }
+    .grid:not([data-touch-input]) a:is(:hover, :focus-visible) .title { opacity: 1; }
   }
   @media (max-width: 700px) {
     .grid:not([data-layout="measured"]) .cell { grid-row: auto; width: 100%; margin-inline-start: 0; }

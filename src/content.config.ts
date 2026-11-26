@@ -1,6 +1,7 @@
 import { statSync } from 'node:fs';
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { gallerySizes } from './lib/gallery-layout';
 
 const videoSource = z.string()
   .regex(/^videos(?:\/[a-zA-Z0-9_-]+)*\/[a-zA-Z0-9_.-]+\.(?:mp4|webm)$/, 'Use a WebM or MP4 path under public/videos.')
@@ -15,7 +16,7 @@ const works = defineCollection({
     z.object({
       title: z.string().min(1),
       order: z.number().int(),
-      size: z.enum(['small', 'medium', 'large']),
+      size: z.enum(gallerySizes),
       aspectRatio: z.string()
         .regex(/^[1-9]\d*:[1-9]\d*$/, 'Use a positive width-to-height ratio such as "16:10".')
         .transform((ratio) => {
