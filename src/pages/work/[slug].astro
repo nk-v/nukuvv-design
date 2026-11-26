@@ -22,7 +22,7 @@ const items = await Promise.all(
   ),
 );
 ---
-<Base title={`${work.data.title} — NUKUVV.DESIGN`} ogType="article" ogImage={og.src} description={work.data.description}>
+<Base pageName={work.data.title} ogType="article" ogImage={og.src} description={work.data.description}>
   <article class="work">
     <h1>{work.data.title}</h1>
     {work.data.year && <p class="meta">{work.data.year}</p>}
@@ -70,7 +70,7 @@ const items = await Promise.all(
 </script>
 
 <style>
-  .work h1 { font-size: 1rem; margin: 0 0 0.5rem; }
+  .work h1 { margin: 0 0 0.5rem; }
   .meta { margin: 0 0 0.5rem; }
   .stack { display: flex; flex-direction: column; gap: 0.5rem; margin: 1rem 0; }
   .stack :global([data-media]) { width: 100%; height: auto; display: block; }

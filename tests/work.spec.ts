@@ -109,8 +109,8 @@ test('next/back links move between works and are absent at the ends', async ({ p
 
 test('open graph tags are present per work', async ({ page }) => {
   await page.goto('work/work-03');
-  await expect(page).toHaveTitle(/Work 03/);
-  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /Work 03/);
+  await expect(page).toHaveTitle('Work 03 — NUKUVV DESIGN');
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Work 03 — NUKUVV DESIGN');
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https:\/\/.+/);
 });

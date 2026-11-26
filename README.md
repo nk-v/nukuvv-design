@@ -1,4 +1,4 @@
-# NUKUVV.DESIGN
+# NUKUVV DESIGN
 
 A static Astro portfolio with an editable MDX CV and one Markdown file per work in `src/content/works/`.
 

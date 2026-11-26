@@ -1,7 +1,9 @@
 ---
-interface Props { title?: string; ogImage?: string; ogType?: string; description?: string }
-const { title = 'NUKUVV.DESIGN', ogImage, ogType = 'website', description } = Astro.props;
 import { withBase } from '../lib/works';
+
+interface Props { title?: string; pageName?: string; ogImage?: string; ogType?: string; description?: string }
+const siteName = 'NUKUVV DESIGN';
+const { pageName, title = pageName ? `${pageName} — ${siteName}` : siteName, ogImage, ogType = 'website', description } = Astro.props;
 const abs = (u: string) => (Astro.site ? new URL(u, Astro.site).href : undefined);
 const ogUrl = ogImage ? abs(ogImage) : undefined;
 ---
@@ -20,7 +22,7 @@ const ogUrl = ogImage ? abs(ogImage) : undefined;
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href={withBase('/')}>NUKUVV.DESIGN</a>
+      <a class="brand" href={withBase('/')}>{siteName}</a>
       <nav>
         <a href={withBase('/')}>GALLERY</a>
         <a href={withBase('cv')}>CV</a>
@@ -43,6 +45,7 @@ const ogUrl = ogImage ? abs(ogImage) : undefined;
 </html>
 
 <style is:global>
+  :root { --heading-size: clamp(1rem, 5vw, 1.5rem); }
   * { box-sizing: border-box; }
   body {
     margin: 0;
@@ -54,18 +57,20 @@ const ogUrl = ogImage ? abs(ogImage) : undefined;
   }
   a { color: inherit; text-decoration: none; }
   a:hover { text-decoration: underline; }
+  h1, h2, .topbar { font-weight: 400; }
+  h1, .topbar { font-size: var(--heading-size); }
   .topbar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 1;
-    display: flex; justify-content: space-between; align-items: center;
+    display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
     padding: 1rem 1.5rem; background: #fff;
     transition: transform 0.2s;
   }
   .topbar--hidden:not(:focus-within) { transform: translateY(-100%); }
+  .brand { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 500; }
   .topbar nav { display: flex; gap: 1.5rem; }
-  .brand { font-weight: 700; }
   main { padding: 5rem 1.5rem 2rem; }
   @media (max-width: 420px) {
-    .topbar { padding-inline: 1rem; font-size: 0.875rem; }
+    .topbar { padding-inline: 1rem; }
     .topbar nav { gap: 0.75rem; }
     main { padding-inline: 1rem; }
   }

@@ -3,16 +3,19 @@ import { test, expect } from '@playwright/test';
 test('top bar shows brand, GALLERY and CV and they navigate', async ({ page }) => {
   await page.goto('./');
   const bar = page.getByRole('banner');
-  await expect(bar.getByRole('link', { name: 'NUKUVV.DESIGN' })).toBeVisible();
+  const brand = bar.getByRole('link', { name: 'NUKUVV DESIGN' });
+  await expect(brand).toBeVisible();
+  await expect(page).toHaveTitle('NUKUVV DESIGN');
 
   await bar.getByRole('link', { name: 'CV' }).click();
   await expect(page).toHaveURL(/\/cv\/?$/);
+  await expect(page).toHaveTitle('CV - NUKUVV DESIGN');
 
   await bar.getByRole('link', { name: 'GALLERY' }).click();
   await expect(page).toHaveURL(/\/$/);
 
   await bar.getByRole('link', { name: 'CV' }).click();
-  await bar.getByRole('link', { name: 'NUKUVV.DESIGN' }).click();
+  await brand.click();
   await expect(page).toHaveURL(/\/$/);
 });
 
