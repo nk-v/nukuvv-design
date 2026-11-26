@@ -1,0 +1,53 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  work: CollectionEntry<"works">;
+}
+
+const { work } = Astro.props;
+const { width, height, cover } = work.data;
+---
+
+<div class="tile" style={{ "--columns": width, "--rows": height }}>
+  <div class="item">
+    <div class="image">
+      <Image class="picture" src={cover} alt="" loading="lazy" />
+    </div>
+  </div>
+</div>
+
+<style>
+  .tile {
+    grid-column: span var(--columns);
+    grid-row: span var(--rows);
+  }
+  .item {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .image {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  .picture {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
+    cursor: pointer;
+    transition: 0.25s ease-in-out;
+  }
+  .item:hover .picture {
+    transform: scale(1.025);
+  }
+
+  @media (max-width: 500px) {
+    .tile {
+      grid-column: span min(var(--columns), 2);
+    }
+  }
+</style>

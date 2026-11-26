@@ -1,7 +1,7 @@
 ---
 title: Work 01
-order: 1
-size: large
+width: 4
+height: 3
 cover: ../../assets/works/work-01/01.jpg
 instagram: https://www.instagram.com/p/CzRC3hPNU53/
 media:

@@ -1,10 +1,10 @@
 ---
 import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import { getSortedWorks, withBase } from '../../lib/works';
+import { getOrderedWorks, withBase } from '../../lib/works';
 
 export async function getStaticPaths() {
-  const works = await getSortedWorks();
+  const works = await getOrderedWorks();
   return works.map((work, i) => ({
     params: { slug: work.id },
     props: { work, prev: works[i - 1], next: works[i + 1] },

@@ -1,7 +1,7 @@
 ---
 title: Work 02
-order: 2
-size: small
+width: 2
+height: 2
 cover: ../../assets/works/work-02/01.jpg
 instagram: https://www.instagram.com/p/DT71tvkgnZv/?img_index=1
 media:

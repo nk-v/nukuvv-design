@@ -1,14 +1,14 @@
 import { test, expect } from '@playwright/test';
 
-// Independent source of truth: the seeded works' order and sizes.
+// Independent source of truth: the seeded works' order and grid spans.
 const expected = [
-  { title: 'Work 01', size: 'large' },
-  { title: 'Work 02', size: 'small' },
-  { title: 'Work 03', size: 'wide' },
-  { title: 'Work 04', size: 'tall' },
-  { title: 'Work 05', size: 'small' },
-  { title: 'Work 06', size: 'wide' },
-  { title: 'Work 07', size: 'tall' },
+  { title: 'Work 01', width: 5, height: 3 },
+  { title: 'Work 02', width: 1, height: 1 },
+  { title: 'Work 03', width: 2, height: 1 },
+  { title: 'Work 04', width: 1, height: 2 },
+  { title: 'Work 05', width: 1, height: 1 },
+  { title: 'Work 06', width: 2, height: 1 },
+  { title: 'Work 07', width: 1, height: 2 },
 ];
 
 test('gallery lists all 7 works in order', async ({ page }) => {
@@ -26,22 +26,16 @@ test('gallery lists all 7 works in order', async ({ page }) => {
   expect(positions).toEqual([...positions].sort((a, b) => a.top - b.top || a.left - b.left));
 });
 
-test('grid spans follow each work size', async ({ page }) => {
+test('grid spans follow each work width and height', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('./');
-  const dims = await page.locator('[data-work]').evaluateAll((els) =>
-    els.map((e) => {
-      const r = e.getBoundingClientRect();
-      return { size: e.getAttribute('data-size'), w: r.width, h: r.height };
+  const spans = await page.locator('.container > div').evaluateAll((tiles) =>
+    tiles.map((tile) => {
+      const { gridColumnStart, gridRowStart } = getComputedStyle(tile);
+      return [gridColumnStart, gridRowStart];
     }),
   );
-  const by = (s: string) => dims.find((d) => d.size === s)!;
-  expect(dims.map((d) => d.size)).toEqual(expected.map((e) => e.size));
-  const small = by('small');
-  expect(by('wide').w).toBeGreaterThan(small.w * 1.5);
-  expect(by('tall').h).toBeGreaterThan(small.h * 1.5);
-  expect(by('large').w).toBeGreaterThan(small.w * 1.5);
-  expect(by('large').h).toBeGreaterThan(small.h * 1.5);
+  expect(spans).toEqual(expected.map(({ width, height }) => [`span ${width}`, `span ${height}`]));
 });
 
 test('mobile collapses to a single column', async ({ page }) => {
