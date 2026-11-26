@@ -79,22 +79,39 @@ test('mobile collapses to a single column', async ({ page }) => {
 test('titles are revealed on hover and focus', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('./');
-  const first = page.locator('[data-work]').first();
-  const title = first.locator('.title');
+  const first = page.getByRole('link', { name: 'Work 01', exact: true });
+  const title = first.getByText('Work 01');
+  const cvLink = page.getByRole('link', { name: 'CV', exact: true });
   await expect(title).toHaveCSS('opacity', '0');
   await first.hover();
   await expect(title).toHaveCSS('opacity', '1');
   await page.mouse.move(0, 0);
-  await first.focus();
+  await expect(title).toHaveCSS('opacity', '0');
+  await cvLink.focus();
+  await page.keyboard.press('Tab');
+  await expect(first).toBeFocused();
   await expect(title).toHaveCSS('opacity', '1');
 });
 
-test('titles are visible on touch devices', async ({ browser }) => {
-  const ctx = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 800 }, baseURL: test.info().project.use.baseURL });
-  const page = await ctx.newPage();
-  await page.goto('./');
-  await expect(page.locator('[data-work] .title').first()).toHaveCSS('opacity', '1');
-  await ctx.close();
+test.describe('touch gallery', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 800 } });
+
+  test('shows every work title beneath its cover', async ({ page }) => {
+    await page.goto('./');
+
+    for (const { title } of expected) {
+      const card = page.getByRole('link', { name: title, exact: true });
+      const caption = card.getByText(title);
+      await expect(caption).toBeVisible();
+      await expect(caption).toHaveCSS('opacity', '1');
+
+      const cardBounds = await card.boundingBox();
+      const cover = await card.locator('img').boundingBox();
+      const captionBounds = await caption.boundingBox();
+      expect(captionBounds!.y).toBeGreaterThanOrEqual(cover!.y + cover!.height);
+      expect(captionBounds!.y + captionBounds!.height).toBeLessThanOrEqual(cardBounds!.y + cardBounds!.height);
+    }
+  });
 });
 
 test('clicking a cover navigates to the work detail URL', async ({ page }) => {
