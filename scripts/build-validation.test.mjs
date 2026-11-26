@@ -9,21 +9,27 @@ const source = `---
 title: Invalid work fixture
 order: 99
 size: small
+aspectRatio: "16:10"
 cover: ../../assets/works/work-01/01.jpg
 media:
-  - type: video
-    src: videos/missing.mp4
+  - type: image
+    src: ../../assets/works/work-01/01.jpg
 ---
 `;
 const invalidWorks = [
   {
-    field: 'grid size',
+    field: 'gallery size',
     content: source.replace('size: small', 'size: huge'),
     message: /size/,
   },
   {
+    field: 'cover aspect ratio',
+    content: source.replace('"16:10"', '"16:0"'),
+    message: /Use a positive width-to-height ratio/,
+  },
+  {
     field: 'video source',
-    content: source,
+    content: source.replace('  - type: image\n    src: ../../assets/works/work-01/01.jpg', '  - type: video\n    src: videos/missing.mp4'),
     message: /Video file does not exist/,
   },
 ];

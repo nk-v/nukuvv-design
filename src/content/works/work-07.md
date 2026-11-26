@@ -1,7 +1,8 @@
 ---
 title: Work 07
 order: 7
-size: tall
+size: medium
+aspectRatio: "4:5"
 cover: ../../assets/works/work-07/01.jpg
 instagram: https://www.instagram.com/p/Cx2Ja_XNNnB/
 media:

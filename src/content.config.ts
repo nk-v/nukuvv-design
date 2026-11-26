@@ -15,7 +15,14 @@ const works = defineCollection({
     z.object({
       title: z.string().min(1),
       order: z.number().int(),
-      size: z.enum(['small', 'wide', 'tall', 'large']),
+      size: z.enum(['small', 'medium', 'large']),
+      aspectRatio: z.string()
+        .regex(/^[1-9]\d*:[1-9]\d*$/, 'Use a positive width-to-height ratio such as "16:10".')
+        .transform((ratio) => {
+          const [width, height] = ratio.split(':').map(Number);
+          return width / height;
+        })
+        .refine((ratio) => Number.isFinite(ratio) && ratio > 0, 'Use a finite, positive cover ratio.'),
       cover: image(),
       media: z
         .array(
