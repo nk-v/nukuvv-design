@@ -30,6 +30,7 @@ const placements = rows.flatMap((row, index) => {
         class="cell"
         data-size={w.data.size}
         data-aspect-ratio={w.data.aspectRatio}
+        data-anchor={w.data.anchor}
         style={{ ...placements[index], '--cover-ratio': w.data.aspectRatio }}
       >
         <a data-work aria-label={w.data.title} href={withBase(`work/${w.id}`)}>
@@ -50,6 +51,7 @@ const placements = rows.flatMap((row, index) => {
     const covers = cells.map((cell): GalleryCover => ({
       size: cell.dataset.size as GalleryCover['size'],
       aspectRatio: Number(cell.dataset.aspectRatio),
+      anchor: cell.dataset.anchor === 'row-start' ? 'row-start' : undefined,
     }));
     let lastWidth = 0;
 
@@ -104,7 +106,15 @@ const placements = rows.flatMap((row, index) => {
     background: #fff; color: #000; opacity: 0; transition: opacity 0.15s;
   }
   .cell a:hover .title, .cell a:focus-visible .title { opacity: 1; }
-  @media (hover: none) { .title { opacity: 1; } }
+  @media (hover: none) {
+    .title {
+      position: static;
+      display: block;
+      padding: 0.5rem 0;
+      opacity: 1;
+      overflow-wrap: anywhere;
+    }
+  }
   @media (max-width: 700px) {
     .grid:not([data-layout="measured"]) .cell { grid-row: auto; width: 100%; margin-inline-start: 0; }
   }
