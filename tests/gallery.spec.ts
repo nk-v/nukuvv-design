@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { visibleBounds } from './fixtures/visible-bounds';
 
 const expected = [
   { title: 'Work 01', ratio: 1.6 },
@@ -28,9 +29,9 @@ test('gallery lists all 7 works in order', async ({ page }) => {
 test('the desktop opener reaches both gallery gutters with an emphasized first cover', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('./');
-  const first = (await page.getByRole('link', { name: 'Work 01' }).locator('img').boundingBox())!;
-  const second = (await page.getByRole('link', { name: 'Work 02' }).locator('img').boundingBox())!;
-  const gallery = (await page.getByRole('list').boundingBox())!;
+  const first = await visibleBounds(page.getByRole('link', { name: 'Work 01' }).locator('img'));
+  const second = await visibleBounds(page.getByRole('link', { name: 'Work 02' }).locator('img'));
+  const gallery = await visibleBounds(page.getByRole('list'));
   expect(Math.abs(first.x - gallery.x)).toBeLessThan(1);
   expect(Math.abs(first.y - second.y)).toBeLessThan(1);
   expect(second.x).toBeGreaterThan(first.x + first.width);
@@ -45,7 +46,7 @@ test('each cover holds its crop as the gallery changes width', async ({ page }) 
     for (const { title, ratio } of expected) {
       const cover = page.getByRole('link', { name: title }).locator('img');
       await expect.poll(async () => {
-        const { width, height } = (await cover.boundingBox())!;
+        const { width, height } = await visibleBounds(cover);
         return width / height;
       }).toBeCloseTo(ratio, 2);
       await expect(cover).toHaveCSS('object-fit', 'cover');
@@ -56,10 +57,10 @@ test('each cover holds its crop as the gallery changes width', async ({ page }) 
 test('desktop rows align mixed crops at the top and leave space after a sparse final cover', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('./');
-  const square = (await page.getByRole('link', { name: 'Work 03' }).locator('img').boundingBox())!;
-  const portrait = (await page.getByRole('link', { name: 'Work 04' }).locator('img').boundingBox())!;
-  const last = (await page.getByRole('link', { name: 'Work 07' }).locator('img').boundingBox())!;
-  const gallery = (await page.getByRole('list').boundingBox())!;
+  const square = await visibleBounds(page.getByRole('link', { name: 'Work 03' }).locator('img'));
+  const portrait = await visibleBounds(page.getByRole('link', { name: 'Work 04' }).locator('img'));
+  const last = await visibleBounds(page.getByRole('link', { name: 'Work 07' }).locator('img'));
+  const gallery = await visibleBounds(page.getByRole('list'));
   expect(Math.abs(square.y - portrait.y)).toBeLessThan(1);
   expect(portrait.width).toBeGreaterThan(square.width);
   expect(portrait.height).toBeGreaterThan(square.height);
@@ -106,6 +107,27 @@ test('on phones the lead fills the row and neighboring covers share space when t
     inOrder: true,
     fits: true,
   });
+});
+
+test('widening the gallery at the phone-to-tablet transition keeps fitting covers together', async ({ page }) => {
+  await page.setViewportSize({ width: 607, height: 800 });
+  await page.goto('./');
+  const gallery = page.getByRole('list');
+  const readSecondRow = () => gallery.evaluate((list) => {
+    const covers = Array.from(list.querySelectorAll('img'), (image) => image.getBoundingClientRect());
+    return {
+      leadWidth: covers[0].width,
+      secondRowCount: covers.filter((cover) => Math.abs(cover.top - covers[1].top) < 1).length,
+    };
+  });
+
+  await expect.poll(async () => (await readSecondRow()).secondRowCount).toBe(3);
+  const narrower = await readSecondRow();
+  await page.setViewportSize({ width: 608, height: 800 });
+  await expect.poll(async () => {
+    const wider = await readSecondRow();
+    return wider.leadWidth > narrower.leadWidth && wider.secondRowCount >= narrower.secondRowCount;
+  }).toBe(true);
 });
 
 test('tablet covers narrow together before wrapping as the gallery shrinks', async ({ page }) => {
@@ -166,13 +188,53 @@ test.describe('touch gallery', () => {
       await expect(caption).toBeVisible();
       await expect(caption).toHaveCSS('opacity', '1');
 
-      const cardBounds = await card.boundingBox();
-      const cover = await card.locator('img').boundingBox();
-      const captionBounds = await caption.boundingBox();
-      expect(captionBounds!.y).toBeGreaterThanOrEqual(cover!.y + cover!.height);
-      expect(captionBounds!.y + captionBounds!.height).toBeLessThanOrEqual(cardBounds!.y + cardBounds!.height);
+      const cardBounds = await visibleBounds(card);
+      const cover = await visibleBounds(card.locator('img'));
+      const captionBounds = await visibleBounds(caption);
+      expect(captionBounds.y).toBeGreaterThanOrEqual(cover.y + cover.height);
+      expect(captionBounds.y + captionBounds.height).toBeLessThanOrEqual(cardBounds.y + cardBounds.height);
     }
+
+    await page.getByRole('link', { name: 'Work 03', exact: true }).tap();
+    await expect(page).toHaveURL(/\/work\/work-03\/?$/);
   });
+});
+
+test('a hybrid visitor can use touch captions, resume hover, and tap through to a work', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Touch input on a hover-capable viewport uses the Chromium DevTools Protocol.');
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.goto('./');
+  const first = page.getByRole('link', { name: 'Work 01', exact: true });
+  const title = first.getByText('Work 01');
+  const cover = first.locator('img');
+  await first.hover();
+  await expect(title).toHaveCSS('opacity', '1');
+
+  const input = await page.context().newCDPSession(page);
+  const tap = async (x: number, y: number) => {
+    await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  const captionIsBelowCover = async () => {
+    const image = await visibleBounds(cover);
+    const caption = await visibleBounds(title);
+    return caption.y >= image.y + image.height - 1;
+  };
+
+  await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 2, y: 700 }] });
+  await input.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 2, y: 500 }] });
+  await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect.poll(captionIsBelowCover).toBe(true);
+  await expect(title).toHaveCSS('opacity', '1');
+
+  await page.mouse.move(2, 200);
+  await cover.hover();
+  await expect.poll(captionIsBelowCover).toBe(false);
+  await expect(title).toHaveCSS('opacity', '1');
+
+  const work = await visibleBounds(page.getByRole('link', { name: 'Work 03', exact: true }).locator('img'));
+  await tap(work.x + work.width / 2, work.y + work.height / 2);
+  await expect(page).toHaveURL(/\/work\/work-03\/?$/);
 });
 
 test('clicking a cover navigates to the work detail URL', async ({ page }) => {

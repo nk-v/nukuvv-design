@@ -7,10 +7,10 @@ import type { Page } from '@playwright/test';
 
 const run = promisify(execFile);
 
-export async function withGalleryWork(
+export async function withGalleryWorks(
   page: Page,
-  slug: string,
-  markdown: string,
+  baseURL: string | undefined,
+  works: Record<string, string>,
   verify: () => Promise<void>,
 ) {
   const project = await mkdtemp(join(tmpdir(), 'nukuvv-gallery-'));
@@ -21,11 +21,14 @@ export async function withGalleryWork(
         filter: (source) => !/(^|\/)node_modules\/\.(astro|vite)(\/|$)/.test(source),
       }),
     ));
-    await writeFile(join(project, 'src/content/works', `${slug}.md`), markdown);
+    await Promise.all(Object.entries(works).map(([slug, markdown]) =>
+      writeFile(join(project, 'src/content/works', `${slug}.md`), markdown),
+    ));
     await run(process.execPath, ['node_modules/astro/bin/astro.mjs', 'build'], { cwd: project });
 
-    const base = (process.env.BASE_PATH ?? '/').replace(/\/?$/, '/');
-    const url = `http://gallery-fixture.test${base}`;
+    const origin = 'http://gallery-fixture.test';
+    const base = new URL(baseURL ?? '/', origin).pathname;
+    const url = `${origin}${base}`;
     await page.route(`${url}**`, async (route) => {
       const path = new URL(route.request().url()).pathname.slice(base.length);
       const file = /\.[a-z0-9]+$/i.test(path) ? path : join(path, 'index.html');
