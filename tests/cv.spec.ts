@@ -3,7 +3,10 @@ import { test, expect } from '@playwright/test';
 test('CV page renders MDX sections and a PDF link', async ({ page }) => {
   await page.goto('./cv');
   for (const name of ['Experience', 'Education', 'Skills', 'Contact']) {
-    await expect(page.getByRole('heading', { name })).toBeVisible();
+    const heading = page.getByRole('heading', { level: 2, name });
+    await expect(heading).toBeVisible();
+    await expect(heading).toHaveCSS('font-family', /^"?Helvetica Neue"?,/);
+    await expect(heading).toHaveCSS('font-weight', '500');
   }
   const pdf = page.getByRole('link', { name: /download pdf/i });
   await expect(pdf).toBeVisible();
