@@ -17,7 +17,7 @@ size: medium
 aspectRatio: "4:5"
 ```
 
-The gallery arranges works in their existing `order`.
+The gallery arranges works in their existing `order`. Add the optional `anchor: row-start` field to make a work begin a new row. The gallery still chooses its width and which following works fit beside it.
 
 ## Instagram media
 

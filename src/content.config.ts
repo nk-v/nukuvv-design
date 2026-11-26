@@ -23,6 +23,7 @@ const works = defineCollection({
           return width / height;
         })
         .refine((ratio) => Number.isFinite(ratio) && ratio > 0, 'Use a finite, positive cover ratio.'),
+      anchor: z.literal('row-start').optional(),
       cover: image(),
       media: z
         .array(
