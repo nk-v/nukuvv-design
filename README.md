@@ -8,6 +8,17 @@ A static Astro portfolio with an editable MDX CV and one Markdown file per work 
 - Run `npx playwright install chromium` once, then `npm run test:e2e` and `npm run test:build-validation`.
 - Run `npm run build` for a root build. Set `BASE_PATH=/nukuvv-design SITE_URL=https://nk-v.github.io` for the default GitHub Pages build.
 
+## Gallery layout
+
+Set `size` to `small`, `medium`, or `large` to control how prominent a work is. Set `aspectRatio` to a quoted width-to-height ratio to choose the cover crop independently.
+
+```yaml
+size: medium
+aspectRatio: "4:5"
+```
+
+The gallery arranges works in their existing `order`.
+
 ## Instagram media
 
 The site hosts ten images from the original posts, including both carousels in order. Three video posts currently show their original covers. The public pages exposed the covers while the playable video files require an owner export.
