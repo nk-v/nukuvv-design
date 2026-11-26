@@ -1,17 +1,25 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import { galleryGap, getGalleryPlacements, referenceGalleryWidth } from '../lib/gallery-layout';
 import { getSortedWorks, withBase } from '../lib/works';
 
 const works = await getSortedWorks();
+const placements = getGalleryPlacements(works.map((work) => work.data), referenceGalleryWidth);
 ---
 <Base>
   <h1 class="sr-only">Gallery</h1>
-  <ul class="grid">
-    {works.map((w) => (
-      <li class={`cell ${w.data.size}`}>
-        <a data-work data-size={w.data.size} aria-label={w.data.title} href={withBase(`work/${w.id}`)}>
-          <Image src={w.data.cover} alt="" widths={[400, 800, 1200]} sizes={`(max-width: 700px) 100vw, ${w.data.size === "small" || w.data.size === "tall" ? 25 : 50}vw`} loading="lazy" />
+  <ul class="grid" data-gallery style={{ '--gallery-gap': `${galleryGap}px` }}>
+    {works.map((w, index) => (
+      <li
+        class="cell"
+        data-size={w.data.size}
+        data-aspect-ratio={w.data.aspectRatio}
+        data-anchor={w.data.anchor}
+        style={{ ...placements[index], '--cover-ratio': w.data.aspectRatio }}
+      >
+        <a data-work aria-label={w.data.title} href={withBase(`work/${w.id}`)}>
+          <Image src={w.data.cover} alt="" widths={[400, 800, 1200]} sizes={`(max-width: 700px) 100vw, ${w.data.size === "small" ? 30 : 65}vw`} loading="lazy" />
           <span class="title">{w.data.title}</span>
         </a>
       </li>
@@ -19,31 +27,88 @@ const works = await getSortedWorks();
   </ul>
 </Base>
 
+<script>
+  import { getGalleryPlacements, isGallerySize, type GalleryCover } from '../lib/gallery-layout';
+
+  function observeGallery(grid: HTMLElement) {
+    const cells = Array.from(grid.querySelectorAll<HTMLElement>('.cell'));
+    const covers = cells.map((cell): GalleryCover | undefined => {
+      const { size, aspectRatio: ratio, anchor } = cell.dataset;
+      const aspectRatio = Number(ratio);
+      if (!isGallerySize(size) || !Number.isFinite(aspectRatio) || aspectRatio <= 0) return;
+      return { size, aspectRatio, anchor: anchor === 'row-start' ? anchor : undefined };
+    });
+    if (!covers.every((cover) => cover !== undefined)) return;
+    let lastWidth = 0;
+
+    const measure = (availableWidth = grid.getBoundingClientRect().width) => {
+      if (availableWidth <= 0 || availableWidth === lastWidth) return;
+      lastWidth = availableWidth;
+      const placements = getGalleryPlacements(covers, availableWidth);
+      for (const [index, placement] of placements.entries()) {
+        for (const [property, value] of Object.entries(placement)) {
+          cells[index].style.setProperty(property, value);
+        }
+      }
+      grid.dataset.layout = 'measured';
+    };
+
+    measure();
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(([entry]) => measure(entry.contentRect.width)).observe(grid);
+    } else {
+      window.addEventListener('resize', () => measure(), { passive: true });
+    }
+  }
+
+  const grid = document.querySelector<HTMLElement>('[data-gallery]');
+  if (grid) {
+    observeGallery(grid);
+
+    const showTouchCaptions = (event: Event) => {
+      if ('pointerType' in event && event.pointerType === 'touch') grid.dataset.touchInput = '';
+    };
+    // Keep cards in place until a tap targets its link or the browser takes over scrolling.
+    document.addEventListener('click', showTouchCaptions);
+    document.addEventListener('pointercancel', showTouchCaptions);
+    document.addEventListener('pointermove', ({ pointerType }) => {
+      if (pointerType === 'mouse' || pointerType === 'pen') delete grid.dataset.touchInput;
+    }, { passive: true });
+    document.addEventListener('keydown', ({ key }) => {
+      if (key === 'Tab') delete grid.dataset.touchInput;
+    });
+  }
+</script>
+
 <style>
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .grid {
     list-style: none; margin: 0; padding: 0;
-    display: grid; gap: 0.5rem;
-    grid-template-columns: repeat(4, 1fr);
-    grid-auto-rows: 14vw;
+    display: grid; gap: var(--gallery-gap);
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
   }
-  .cell.small { grid-column: span 1; grid-row: span 1; }
-  .cell.wide { grid-column: span 2; grid-row: span 1; }
-  .cell.tall { grid-column: span 1; grid-row: span 2; }
-  .cell.large { grid-column: span 2; grid-row: span 2; }
-  .cell a { position: relative; display: block; width: 100%; height: 100%; background: #000; }
-  .cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .title {
-    position: absolute; inset: auto 0 0 0; padding: 0.75rem;
-    background: #fff; color: #000; opacity: 0; transition: opacity 0.15s;
+  .cell {
+    grid-column: 1;
+    grid-row: var(--row);
+    width: var(--width);
+    margin-inline-start: var(--offset);
+    min-width: 0;
   }
-  .cell a:hover .title, .cell a:focus-visible .title { opacity: 1; }
-  @media (hover: none) { .title { opacity: 1; } }
+  .cell a { position: relative; display: block; }
+  .cell img {
+    display: block; width: 100%; height: auto;
+    aspect-ratio: var(--cover-ratio); object-fit: cover; background: #000;
+  }
+  .title { display: block; padding: 0.5rem 0; overflow-wrap: anywhere; }
+  @media (hover: hover) {
+    .grid:not([data-touch-input]) .title {
+      position: absolute; inset: auto 0 0 0; padding: 0.75rem;
+      background: #fff; color: #000; opacity: 0; transition: opacity 0.15s;
+    }
+    .grid:not([data-touch-input]) a:is(:hover, :focus-visible) .title { opacity: 1; }
+  }
   @media (max-width: 700px) {
-    .grid { grid-template-columns: 1fr; grid-auto-rows: auto; }
-    .cell.small, .cell.wide, .cell.tall, .cell.large { grid-column: auto; grid-row: auto; }
-    .cell a { aspect-ratio: 1 / 1; }
-    .cell.wide a { aspect-ratio: 2 / 1; }
-    .cell.tall a { aspect-ratio: 1 / 2; }
+    .grid:not([data-layout="measured"]) .cell { grid-row: auto; width: 100%; margin-inline-start: 0; }
   }
 </style>

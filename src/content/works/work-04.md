@@ -1,7 +1,8 @@
 ---
 title: Work 04
 order: 4
-size: tall
+size: medium
+aspectRatio: "4:5"
 cover: ../../assets/works/work-04/01.jpg
 instagram: https://www.instagram.com/p/DKffCpdt5nA/?img_index=1
 media:
