@@ -232,7 +232,11 @@ test('a hybrid visitor can use touch captions, resume hover, and tap through to 
   await expect.poll(captionIsBelowCover).toBe(false);
   await expect(title).toHaveCSS('opacity', '1');
 
-  const work = await visibleBounds(page.getByRole('link', { name: 'Work 03', exact: true }).locator('img'));
+  // Start the tap on a fresh gallery so the touch scroll cannot move the target.
+  await page.goto('./');
+  const nextCover = page.getByRole('link', { name: 'Work 03', exact: true }).locator('img');
+  await nextCover.scrollIntoViewIfNeeded();
+  const work = await visibleBounds(nextCover);
   await tap(work.x + work.width / 2, work.y + work.height / 2);
   await expect(page).toHaveURL(/\/work\/work-03\/?$/);
 });
