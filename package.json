@@ -1,0 +1,18 @@
+{
+  "name": "nukuvv-design",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test:e2e": "playwright test",
+    "test:build-validation": "node --test scripts/build-validation.test.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.1.0",
+    "@playwright/test": "^1.65.1",
+    "astro": "^7.4.1"
+  }
+}
