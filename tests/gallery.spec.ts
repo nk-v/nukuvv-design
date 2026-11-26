@@ -40,7 +40,7 @@ test('the desktop opener reaches both gallery gutters with an emphasized first c
 
 test('each cover holds its crop as the gallery changes width', async ({ page }) => {
   await page.goto('./');
-  for (const width of [1280, 830, 390]) {
+  for (const width of [1280, 830, 640, 460, 360]) {
     await page.setViewportSize({ width, height: 900 });
     for (const { title, ratio } of expected) {
       const cover = page.getByRole('link', { name: title }).locator('img');
@@ -67,13 +67,74 @@ test('desktop rows align mixed crops at the top and leave space after a sparse f
   expect(last.width).toBeLessThan(gallery.width / 2);
 });
 
-test('mobile collapses to a single column', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 800 });
+test('on phones the lead fills the row and neighboring covers share space when they fit', async ({ page }) => {
+  await page.setViewportSize({ width: 460, height: 800 });
   await page.goto('./');
-  const lefts = await page.locator('[data-work]').evaluateAll((els) =>
-    els.map((e) => Math.round(e.getBoundingClientRect().left)),
-  );
-  expect(new Set(lefts).size).toBe(1);
+  const gallery = page.getByRole('list');
+  const readLayout = () => gallery.evaluate((list) => {
+    const { left, right } = list.getBoundingClientRect();
+    const covers = Array.from(list.querySelectorAll('img'), (img) => {
+      const { top, left, right, width } = img.getBoundingClientRect();
+      return { top, left, right, width };
+    });
+    return {
+      leadFillsRow: Math.abs(covers[0].left - left) < 1 && Math.abs(covers[0].right - right) < 1,
+      secondRowCount: covers.filter((cover) => Math.abs(cover.top - covers[1].top) < 1).length,
+      secondWiderThanThird: covers[1].width > covers[2].width * 1.15,
+      inOrder: covers.every((cover, index) => {
+        const previous = covers[index - 1];
+        return !previous || cover.top > previous.top || (cover.top === previous.top && cover.left > previous.left);
+      }),
+      fits: document.documentElement.scrollWidth <= document.documentElement.clientWidth
+        && covers.every((cover) => cover.left >= left - 1 && cover.right <= right + 1),
+    };
+  });
+
+  await expect.poll(readLayout).toEqual({
+    leadFillsRow: true,
+    secondRowCount: 3,
+    secondWiderThanThird: true,
+    inOrder: true,
+    fits: true,
+  });
+
+  await page.setViewportSize({ width: 360, height: 800 });
+  await expect.poll(readLayout).toEqual({
+    leadFillsRow: true,
+    secondRowCount: 2,
+    secondWiderThanThird: true,
+    inOrder: true,
+    fits: true,
+  });
+});
+
+test('tablet covers narrow together before wrapping as the gallery shrinks', async ({ page }) => {
+  await page.setViewportSize({ width: 830, height: 800 });
+  await page.goto('./');
+  const gallery = page.getByRole('list');
+  const readOpening = () => gallery.evaluate((list) => {
+    const [lead, next] = Array.from(list.querySelectorAll('img'), (img) => img.getBoundingClientRect());
+    return {
+      leadWidth: lead.width,
+      nextWidth: next.width,
+      aligned: Math.abs(lead.top - next.top) < 1,
+      fillsRow: Math.abs(next.right - list.getBoundingClientRect().right) < 1,
+      wrapped: next.top > lead.bottom && Math.abs(next.left - lead.left) < 1,
+    };
+  });
+
+  await expect.poll(readOpening).toMatchObject({ aligned: true, fillsRow: true });
+  const opening = await readOpening();
+
+  await page.setViewportSize({ width: 760, height: 800 });
+  await expect.poll(async () => {
+    const smaller = await readOpening();
+    return smaller.aligned && smaller.fillsRow
+      && smaller.leadWidth < opening.leadWidth && smaller.nextWidth < opening.nextWidth;
+  }).toBe(true);
+
+  await page.setViewportSize({ width: 640, height: 800 });
+  await expect.poll(readOpening).toMatchObject({ aligned: false, wrapped: true });
 });
 
 test('titles are revealed on hover and focus', async ({ page }) => {

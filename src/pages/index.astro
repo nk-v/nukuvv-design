@@ -1,15 +1,14 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { getGalleryRows } from '../lib/gallery-layout';
+import { getGalleryRows, referenceGalleryWidth } from '../lib/gallery-layout';
 import { getSortedWorks, withBase } from '../lib/works';
 
 const works = await getSortedWorks();
-const referenceWidth = 1120;
 const referenceGap = 8;
-const rows = getGalleryRows(works.map((work) => work.data), referenceWidth, referenceGap);
+const rows = getGalleryRows(works.map((work) => work.data), referenceGalleryWidth, referenceGap);
 const placements = rows.flatMap((row, index) => {
-  const coverWidth = referenceWidth - (row.length - 1) * referenceGap;
+  const coverWidth = referenceGalleryWidth - (row.length - 1) * referenceGap;
   const available = `(100% - ${row.length - 1} * var(--gallery-gap))`;
   let offset = 0;
   return row.map((width, column) => {
@@ -25,9 +24,15 @@ const placements = rows.flatMap((row, index) => {
 ---
 <Base>
   <h1 class="sr-only">Gallery</h1>
-  <ul class="grid">
+  <ul class="grid" data-gallery>
     {works.map((w, index) => (
-      <li class="cell" style={{ ...placements[index], '--cover-ratio': w.data.aspectRatio }}>
+      <li
+        class="cell"
+        data-size={w.data.size}
+        data-aspect-ratio={w.data.aspectRatio}
+        data-anchor={w.data.anchor}
+        style={{ ...placements[index], '--cover-ratio': w.data.aspectRatio }}
+      >
         <a data-work aria-label={w.data.title} href={withBase(`work/${w.id}`)}>
           <Image src={w.data.cover} alt="" widths={[400, 800, 1200]} sizes={`(max-width: 700px) 100vw, ${w.data.size === "small" ? 30 : 65}vw`} loading="lazy" />
           <span class="title">{w.data.title}</span>
@@ -36,6 +41,44 @@ const placements = rows.flatMap((row, index) => {
     ))}
   </ul>
 </Base>
+
+<script>
+  import { getGalleryRows, type GalleryCover } from '../lib/gallery-layout';
+
+  const grid = document.querySelector<HTMLElement>('[data-gallery]');
+  if (grid && typeof ResizeObserver !== 'undefined') {
+    const cells = Array.from(grid.querySelectorAll<HTMLElement>('.cell'));
+    const covers = cells.map((cell): GalleryCover => ({
+      size: cell.dataset.size as GalleryCover['size'],
+      aspectRatio: Number(cell.dataset.aspectRatio),
+      anchor: cell.dataset.anchor === 'row-start' ? 'row-start' : undefined,
+    }));
+    let lastWidth = 0;
+
+    const measure = (availableWidth: number) => {
+      if (availableWidth <= 0 || availableWidth === lastWidth) return;
+      lastWidth = availableWidth;
+      const gap = Number.parseFloat(getComputedStyle(grid).columnGap);
+      const rows = getGalleryRows(covers, availableWidth, gap);
+      let index = 0;
+
+      for (const [rowIndex, row] of rows.entries()) {
+        let offset = 0;
+        for (const width of row) {
+          const cell = cells[index++];
+          cell.style.setProperty('--row', String(rowIndex + 1));
+          cell.style.setProperty('--width', `${width}px`);
+          cell.style.setProperty('--offset', `${offset}px`);
+          offset += width + gap;
+        }
+      }
+      grid.dataset.layout = 'measured';
+    };
+
+    measure(grid.getBoundingClientRect().width);
+    new ResizeObserver(([entry]) => measure(entry.contentRect.width)).observe(grid);
+  }
+</script>
 
 <style>
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -73,6 +116,6 @@ const placements = rows.flatMap((row, index) => {
     }
   }
   @media (max-width: 700px) {
-    .cell { grid-row: auto; width: 100%; margin-inline-start: 0; }
+    .grid:not([data-layout="measured"]) .cell { grid-row: auto; width: 100%; margin-inline-start: 0; }
   }
 </style>
