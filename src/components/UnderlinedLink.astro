@@ -1,0 +1,36 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"a"> {
+  href: string;
+  thickness?: number;
+}
+
+const { thickness = 1, ...attributes } = Astro.props;
+const underlineThickness = `${thickness}px`;
+---
+
+<a {...attributes}><slot /></a>
+
+<style define:vars={{ underlineThickness }}>
+  a {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: left bottom;
+    background-repeat: no-repeat;
+    background-size: 0% var(--underlineThickness);
+  }
+  a:is(:hover, :focus-visible) {
+    background-size: 100% var(--underlineThickness);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    a {
+      transition: background-size 0.24s ease-out;
+    }
+  }
+  @media (forced-colors: active) {
+    a:is(:hover, :focus-visible) {
+      text-decoration: underline;
+      text-decoration-thickness: var(--underlineThickness);
+    }
+  }
+</style>

@@ -7,23 +7,31 @@ import { join } from 'node:path';
 
 const source = `---
 title: Invalid work fixture
-order: 99
-size: small
+width: 1
+height: 1
 cover: ../../assets/works/work-01/01.jpg
 media:
-  - type: video
-    src: videos/missing.mp4
+  - type: image
+    src: ../../assets/works/work-01/01.jpg
 ---
 `;
 const invalidWorks = [
   {
-    field: 'grid size',
-    content: source.replace('size: small', 'size: huge'),
-    message: /size/,
+    field: 'grid width',
+    content: source.replace('width: 1', 'width: 7'),
+    message: /width:/,
+  },
+  {
+    field: 'grid height',
+    content: source.replace('height: 1', 'height: 0'),
+    message: /height:/,
   },
   {
     field: 'video source',
-    content: source,
+    content: source.replace(
+      'type: image\n    src: ../../assets/works/work-01/01.jpg',
+      'type: video\n    src: videos/missing.mp4',
+    ),
     message: /Video file does not exist/,
   },
 ];

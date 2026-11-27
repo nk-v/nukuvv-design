@@ -14,8 +14,8 @@ const works = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string().min(1),
-      order: z.number().int(),
-      size: z.enum(['small', 'wide', 'tall', 'large']),
+      width: z.number().int().min(1).max(6),
+      height: z.number().int().min(1).max(6),
       cover: image(),
       media: z
         .array(

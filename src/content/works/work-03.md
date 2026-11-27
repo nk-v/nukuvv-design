@@ -1,7 +1,7 @@
 ---
-title: Work 03
-order: 3
-size: wide
+title: SHELL
+width: 2
+height: 3
 cover: ../../assets/works/work-03/01.jpg
 instagram: https://www.instagram.com/p/CyX6H4Jt4Q4/
 media:
