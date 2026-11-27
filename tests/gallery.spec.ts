@@ -116,5 +116,5 @@ test('titles are visible on touch devices', async ({ browser }) => {
 test('clicking a cover navigates to the work detail URL', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('link', { name: 'SHELL' }).click();
-  await expect(page).toHaveURL(/\/work\/work-03\/?$/);
+  await expect(page).toHaveURL(/\/work\/shell\/?$/);
 });

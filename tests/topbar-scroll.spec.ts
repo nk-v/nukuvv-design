@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-for (const path of ['./', './cv', './work/work-02']) {
+for (const path of ['./', './cv', './work/hands']) {
   test(`top bar hides on scroll down and reveals on scroll up (${path})`, async ({ page }) => {
     await page.goto(path);
     await page.evaluate(() => {

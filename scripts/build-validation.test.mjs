@@ -7,14 +7,20 @@ import { join } from 'node:path';
 
 const source = `---
 title: Invalid work fixture
+releaseDate: "2025-01-01"
 aspectRatio: "4 / 5"
-cover: ../../assets/works/fresh_breezer/01.jpg
+cover: ../../assets/works/fresh-breezer/01.jpg
 media:
   - type: image
-    src: ../../assets/works/fresh_breezer/01.jpg
+    src: ../../assets/works/fresh-breezer/01.jpg
 ---
 `;
 const invalidWorks = [
+  {
+    field: 'release date',
+    content: source.replace('2025-01-01', '2025-02-30'),
+    message: /releaseDate:/,
+  },
   {
     field: 'cover aspect ratio',
     content: source.replace('aspectRatio: "4 / 5"', 'aspectRatio: "4 / 0"'),
@@ -23,8 +29,8 @@ const invalidWorks = [
   {
     field: 'video source',
     content: source.replace(
-      'type: image\n    src: ../../assets/works/fresh_breezer/01.jpg',
-      'type: video\n    src: fresh_breezer/videos/missing.mp4',
+      'type: image\n    src: ../../assets/works/fresh-breezer/01.jpg',
+      'type: video\n    src: fresh-breezer/videos/missing.mp4',
     ),
     message: /Video file does not exist/,
   },

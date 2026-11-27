@@ -8,7 +8,7 @@ async function openWorkWithVideo(page: Page) {
       contentType: 'video/webm',
     }),
   );
-  await page.route('**/work/work-02*', async (route) => {
+  await page.route('**/work/hands*', async (route) => {
     const response = await route.fetch();
     const body = (await response.text()).replace(
       /(<div class="stack"[^>]*>[\s\S]*?)(<\/div>)/,
@@ -16,24 +16,24 @@ async function openWorkWithVideo(page: Page) {
     );
     await route.fulfill({ response, body });
   });
-  await page.goto('work/work-02');
+  await page.goto('work/hands');
 }
 
 test('gallery click-through opens the matching detail page', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('link', { name: 'HANDS' }).click();
-  await expect(page).toHaveURL(/\/work\/work-02\/?$/);
+  await expect(page).toHaveURL(/\/work\/hands\/?$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('HANDS');
 });
 
 test('Hands uses a wider media column and other works use the 40% default', async ({ page }) => {
   for (const width of [1000, 390]) {
     await page.setViewportSize({ width, height: 800 });
-    for (const work of ['01', '02', '03', '04', '05']) {
-      await page.goto(`work/work-${work}`);
+    for (const work of ['fresh-breezer', 'hands', 'shell', 'cresta', 'iphone-disintegration']) {
+      await page.goto(`work/${work}`);
       const media = (await page.locator('[data-media]').first().boundingBox())!;
       const heading = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
-      expect(media.width / (media.width + heading.width)).toBeCloseTo(work === '02' ? 0.6 : 0.4);
+      expect(media.width / (media.width + heading.width)).toBeCloseTo(work === 'hands' ? 0.6 : 0.4);
       expect(heading.x).toBeGreaterThan(media.x + media.width);
       expect(heading.y).toBeCloseTo(media.y);
       expect(heading.x + heading.width).toBeLessThan(width);
@@ -43,7 +43,7 @@ test('Hands uses a wider media column and other works use the 40% default', asyn
 
 test('Fresh Breezer uses the full video as its detail media', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 600 });
-  await page.goto('work/work-01');
+  await page.goto('work/fresh-breezer');
   const media = page.locator('[data-media]');
   await expect(media).toHaveCount(1);
   const video = page.locator('video[data-media]');
@@ -101,8 +101,8 @@ test('video controls appear on hover and videos pause when off-screen', async ({
 });
 
 test('the two carousels show all of their self-hosted images in order', async ({ page }) => {
-  for (const [work, count] of [['02', 3], ['04', 2]] as const) {
-    await page.goto(`work/work-${work}`);
+  for (const [work, count] of [['hands', 3], ['cresta', 2]] as const) {
+    await page.goto(`work/${work}`);
     const images = page.locator('img[data-media]');
     await expect(images).toHaveCount(count);
     for (let index = 0; index < count; index++) {
@@ -116,30 +116,35 @@ test('the two carousels show all of their self-hosted images in order', async ({
 });
 
 test('every work links back to its original Instagram post', async ({ page }) => {
-  const posts = ['CzRC3hPNU53', 'DT71tvkgnZv', 'CyX6H4Jt4Q4', 'DKffCpdt5nA', 'DM_Bt3rt_W3'];
-  for (const [i, id] of posts.entries()) {
-    await page.goto(`work/work-0${i + 1}`);
-    const suffix = i === 1 || i === 3 ? '?img_index=1' : '';
+  const posts = [
+    ['fresh-breezer', 'CzRC3hPNU53'],
+    ['hands', 'DT71tvkgnZv', '?img_index=1'],
+    ['shell', 'CyX6H4Jt4Q4'],
+    ['cresta', 'DKffCpdt5nA', '?img_index=1'],
+    ['iphone-disintegration', 'DM_Bt3rt_W3'],
+  ];
+  for (const [slug, id, suffix = ''] of posts) {
+    await page.goto(`work/${slug}`);
     await expect(page.getByRole('link', { name: /instagram/i })).toHaveAttribute('href', `https://www.instagram.com/p/${id}/${suffix}`);
   }
 });
 
 test('next/back links move between works and are absent at the ends', async ({ page }) => {
-  await page.goto('work/work-03');
+  await page.goto('work/shell');
   await page.getByRole('link', { name: /next/i }).click();
-  await expect(page).toHaveURL(/\/work\/work-04\/?$/);
+  await expect(page).toHaveURL(/\/work\/cresta\/?$/);
   await page.getByRole('link', { name: /back/i }).click();
-  await expect(page).toHaveURL(/\/work\/work-03\/?$/);
+  await expect(page).toHaveURL(/\/work\/shell\/?$/);
 
-  await page.goto('work/work-01');
+  await page.goto('work/fresh-breezer');
   await expect(page.getByRole('link', { name: /back/i })).toHaveCount(0);
   await expect(page.getByRole('link', { name: /next/i })).toHaveCount(1);
-  await page.goto('work/work-05');
+  await page.goto('work/iphone-disintegration');
   await expect(page.getByRole('link', { name: /next/i })).toHaveCount(0);
 });
 
 test('open graph tags are present per work', async ({ page }) => {
-  await page.goto('work/work-03');
+  await page.goto('work/shell');
   await expect(page).toHaveTitle('SHELL — NUKUVV DESIGN');
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'SHELL — NUKUVV DESIGN');
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');

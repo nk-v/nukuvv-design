@@ -2,6 +2,8 @@
 
 A static Astro portfolio with an editable MDX CV and one Markdown file per work in `src/content/works/`.
 
+Name each Markdown file after its project using a URL slug such as `fresh-breezer.md`. Set `title` for the display name and `releaseDate` in `YYYY-MM-DD` format. The gallery and work navigation list pinned projects first, then all other projects, with newest releases first in each group. Set `pin: true` in frontmatter to pin a project. The default is `false`.
+
 ## Develop
 
 - Run `npm ci` with Node 22, then `npm run dev`.
@@ -14,17 +16,17 @@ The site hosts images from the original posts, including both carousels in order
 
 | Work | Instagram post | Imported |
 | --- | --- | --- |
-| 01 | `CzRC3hPNU53` | Gallery preview and full video |
-| 02 | `DT71tvkgnZv` | Three images |
-| 03 | `CyX6H4Jt4Q4` | One image |
-| 04 | `DKffCpdt5nA` | Two images |
-| 05 | `DM_Bt3rt_W3` | Cover; video needed |
+| Fresh Breezer | `CzRC3hPNU53` | Gallery preview and full video |
+| Hands | `DT71tvkgnZv` | Three images |
+| Shell | `CyX6H4Jt4Q4` | One image |
+| Cresta | `DKffCpdt5nA` | Two images |
+| iPhone Disintegration | `DM_Bt3rt_W3` | Cover; video needed |
 | 06 | `Cztuu-QNIA2` | Cover; video needed |
 | 07 | `Cx2Ja_XNNnB` | One image |
 
 On instagram.com, open **More → Settings → Accounts Center** (also called **Meta Account**), then **Your information and permissions → Export your information → Create export**. Select your Instagram profile and choose **Export to device**. Select **Posts** (and **Reels** if listed separately), **All time**, **JSON**, and **High** media quality. Start the export. Once it’s ready, return to **Export your information → Available downloads** for the ZIP. Share the remaining videos privately with their post links or matching export JSON entries. [Instagram export help](https://help.instagram.com/181231772500920)
 
-Keep each work’s covers, stills, posters, and video files together under `src/assets/works/` in a folder for that project. Put web-ready MP4 or WebM exports in the work’s `videos/` folder. Source videos can sit alongside the stills in the work folder for future editing. In frontmatter, use paths relative to the Markdown file for images and paths such as `fresh_breezer/videos/fresh-breezer-preview.mp4` for videos. Set `previewVideo` for the gallery loop and list detail-page images and videos under `media` in Instagram carousel order. Keep the original Instagram URL.
+Keep each work’s covers, stills, posters, and video files together under `src/assets/works/` in a folder for that project. Put web-ready MP4 or WebM exports in the work’s `videos/` folder. Source videos can sit alongside the stills in the work folder for future editing. In frontmatter, use paths relative to the Markdown file for images and paths such as `fresh-breezer/videos/fresh-breezer-preview.mp4` for videos. Set `previewVideo` for the gallery loop and list detail-page images and videos under `media` in Instagram carousel order. Keep the original Instagram URL.
 
 Work detail pages stack media on the left and show details on the right. Set `mediaWidth: 60` in a work’s frontmatter to give its media 60% of the available column width. Use a number between 0 and 100, exclusive. The default is 40, and the details take the remaining width. The `aspectRatio` field sets the gallery tile crop.
 
