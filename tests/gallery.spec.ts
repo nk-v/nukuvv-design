@@ -1,48 +1,41 @@
 import { test, expect } from '@playwright/test';
 
-// Independent source of truth: the seeded works' order and grid spans.
-const expected = [
-  { title: 'Fresh Breezer', width: 4, height: 3 },
-  { title: 'HANDS', width: 2, height: 2 },
-  { title: 'SHELL', width: 2, height: 3 },
-  { title: 'CRESTA', width: 3, height: 2 },
-  { title: 'iPhone Disintegration', width: 1, height: 2 },
-];
-
-test('gallery lists the current works in order', async ({ page }) => {
+test('gallery distributes works across columns from left to right', async ({ page }) => {
   await page.goto('./');
-  const items = page.locator('[data-work]');
-  await expect(items).toHaveCount(expected.length);
-  const titles = await items.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
-  expect(titles).toEqual(expected.map((e) => e.title));
-  const positions = await items.evaluateAll((links) =>
-    links.map((link) => {
-      const { top, left } = link.getBoundingClientRect();
-      return { top, left };
-    }),
+  const titlesByColumn = await page.locator('.gallery > .column').evaluateAll((columns) =>
+    columns.map((column) => Array.from(
+      column.querySelectorAll('[data-work]'),
+      (link) => link.getAttribute('aria-label'),
+    )),
   );
-  expect(positions).toEqual([...positions].sort((a, b) => a.top - b.top || a.left - b.left));
+  expect(titlesByColumn).toEqual([
+    ['Work 01', 'CRESTA'],
+    ['HANDS', 'iPhone Disintegration'],
+    ['SHELL'],
+  ]);
 });
 
-test('grid spans follow each work width and height', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
+test('cover aspect ratios hold as the column widths change', async ({ page }) => {
   await page.goto('./');
-  const spans = await page.locator('.container > div').evaluateAll((tiles) =>
-    tiles.map((tile) => {
-      const { gridColumnStart, gridRowStart } = getComputedStyle(tile);
-      return [gridColumnStart, gridRowStart];
-    }),
+  const ratios = await page.locator('[data-work]').evaluateAll((tiles) =>
+    tiles.map((tile) => getComputedStyle(tile).aspectRatio),
   );
-  expect(spans).toEqual(expected.map(({ width, height }) => [`span ${width}`, `span ${height}`]));
-});
-
-test('mobile collapses to a single column', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 800 });
-  await page.goto('./');
-  const lefts = await page.locator('[data-work]').evaluateAll((els) =>
-    els.map((e) => Math.round(e.getBoundingClientRect().left)),
-  );
-  expect(new Set(lefts).size).toBe(1);
+  expect(ratios).toHaveLength(5);
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const boxes = await page.locator('[data-work] img').evaluateAll((covers) =>
+      covers.map((cover) => {
+        const { width, height } = cover.getBoundingClientRect();
+        return { width, height };
+      }),
+    );
+    expect(boxes).toHaveLength(ratios.length);
+    for (const [index, box] of boxes.entries()) {
+      const [ratioWidth, ratioHeight] = ratios[index].split('/').map(Number);
+      expect(Math.abs(box.width - boxes[0].width)).toBeLessThan(1);
+      expect(box.width / box.height).toBeCloseTo(ratioWidth / ratioHeight);
+    }
+  }
 });
 
 test('titles are revealed on hover and focus', async ({ page }) => {

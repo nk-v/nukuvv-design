@@ -1,7 +1,6 @@
 ---
 title: HANDS
-width: 2
-height: 2
+aspectRatio: "5 / 4"
 cover: ../../assets/works/work-02/01.jpg
 instagram: https://www.instagram.com/p/DT71tvkgnZv/?img_index=1
 media:

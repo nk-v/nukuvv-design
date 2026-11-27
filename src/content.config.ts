@@ -14,8 +14,7 @@ const works = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string().min(1),
-      width: z.number().int().min(1).max(6),
-      height: z.number().int().min(1).max(6),
+      aspectRatio: z.string().regex(/^[1-9][0-9]*\s*\/\s*[1-9][0-9]*$/, 'Use a positive width / height ratio, such as "4 / 5".'),
       cover: image(),
       media: z
         .array(

@@ -1,16 +1,24 @@
 ---
+import GalleryImage from "../components/GalleryImage.astro";
 import Base from "../layouts/Base.astro";
 import { getOrderedWorks } from "../lib/works";
-import GalleryImage from "../components/GalleryImage.astro";
 
 const works = await getOrderedWorks();
+const columnCount = 3;
+const worksColumns = Array.from({ length: columnCount }, (_, columnIndex) =>
+  works.filter((_, workIndex) => workIndex % columnCount === columnIndex),
+);
 ---
 
 <Base>
   <h1 class="sr-only">Gallery</h1>
-  <div class="container">
-    {works.map((work) => (
-      <GalleryImage work={work} />
+  <div class="gallery">
+    {worksColumns.map((column) => (
+      <div class="column">
+        {column.map((work) => (
+          <GalleryImage work={work} />
+        ))}
+      </div>
     ))}
   </div>
 </Base>
@@ -23,15 +31,15 @@ const works = await getOrderedWorks();
     overflow: hidden;
     clip: rect(0 0 0 0);
   }
-  .container {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    grid-auto-rows: 100px 300px;
-    grid-gap: 10px;
+  .gallery {
+    display: flex;
+    gap: 8px;
   }
-  @media (max-width: 500px) {
-    .container {
-      grid-template-columns: repeat(2, 1fr);
-    }
+  .column {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
   }
 </style>

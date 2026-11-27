@@ -1,7 +1,7 @@
 ---
-title: Fresh Breezer
-width: 4
-height: 3
+title: Work 01
+order: 1
+aspectRatio: 5 / 5
 cover: ../../assets/works/work-01/01.jpg
 instagram: https://www.instagram.com/p/CzRC3hPNU53/
 media:

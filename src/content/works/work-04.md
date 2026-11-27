@@ -1,7 +1,6 @@
 ---
 title: CRESTA
-width: 3
-height: 2
+aspectRatio: "4 / 5"
 cover: ../../assets/works/work-04/01.jpg
 instagram: https://www.instagram.com/p/DKffCpdt5nA/?img_index=1
 media:

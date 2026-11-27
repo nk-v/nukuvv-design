@@ -7,8 +7,7 @@ import { join } from 'node:path';
 
 const source = `---
 title: Invalid work fixture
-width: 1
-height: 1
+aspectRatio: "4 / 5"
 cover: ../../assets/works/work-01/01.jpg
 media:
   - type: image
@@ -17,14 +16,9 @@ media:
 `;
 const invalidWorks = [
   {
-    field: 'grid width',
-    content: source.replace('width: 1', 'width: 7'),
-    message: /width:/,
-  },
-  {
-    field: 'grid height',
-    content: source.replace('height: 1', 'height: 0'),
-    message: /height:/,
+    field: 'cover aspect ratio',
+    content: source.replace('aspectRatio: "4 / 5"', 'aspectRatio: "4 / 0"'),
+    message: /aspectRatio:/,
   },
   {
     field: 'video source',
