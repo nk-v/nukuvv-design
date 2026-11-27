@@ -24,7 +24,7 @@ The site hosts ten images from the original posts, including both carousels in o
 
 On instagram.com, open **More → Settings → Accounts Center** (also called **Meta Account**), then **Your information and permissions → Export your information → Create export**. Select your Instagram profile and choose **Export to device**. Select **Posts** (and **Reels** if listed separately), **All time**, **JSON**, and **High** media quality. Start the export. Once it’s ready, return to **Export your information → Available downloads** for the ZIP. Share the three videos privately with their post links, or share the videos and their matching export JSON entries. [Instagram export help](https://help.instagram.com/181231772500920)
 
-Put covers, images, and video posters in `src/assets/works/`. Put web-optimized MP4 or WebM files under `public/videos/`. In each work’s frontmatter, reference the cover and list the images and videos in Instagram carousel order. Use relative paths for Astro images and paths such as `videos/work-02/01.mp4` for videos. Keep the original Instagram URL.
+Keep each work’s covers, stills, posters, and video files together under `src/assets/works/` in a folder for that project. Put web-ready MP4 or WebM exports in the work’s `videos/` folder. Source videos can sit alongside the stills in the work folder for future editing. In frontmatter, use paths relative to the Markdown file for images and paths such as `fresh_breezer/videos/fresh-breezer-preview.mp4` for videos. Set `previewVideo` for the gallery loop and list detail-page images and videos under `media` in Instagram carousel order. Keep the original Instagram URL.
 
 ## First deployment
 

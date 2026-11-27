@@ -3,10 +3,10 @@ import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
 const videoSource = z.string()
-  .regex(/^videos(?:\/[a-zA-Z0-9_-]+)*\/[a-zA-Z0-9_.-]+\.(?:mp4|webm)$/, 'Use a WebM or MP4 path under public/videos.')
+  .regex(/^[a-zA-Z0-9_-]+\/videos\/[a-zA-Z0-9_.-]+\.(?:mp4|webm)$/, 'Use a WebM or MP4 path such as fresh_breezer/videos/preview.mp4.')
   .pipe(z.string().refine(
-    (src) => statSync(`public/${src}`, { throwIfNoEntry: false })?.isFile(),
-    'Video file does not exist under public/.',
+    (src) => statSync(`src/assets/works/${src}`, { throwIfNoEntry: false })?.isFile(),
+    'Video file does not exist under src/assets/works/.',
   ));
 
 const works = defineCollection({
@@ -16,6 +16,7 @@ const works = defineCollection({
       title: z.string().min(1),
       aspectRatio: z.string().regex(/^[1-9][0-9]*\s*\/\s*[1-9][0-9]*$/, 'Use a positive width / height ratio, such as "4 / 5".'),
       cover: image(),
+      previewVideo: videoSource.optional(),
       media: z
         .array(
           z.discriminatedUnion('type', [

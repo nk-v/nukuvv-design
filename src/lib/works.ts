@@ -11,6 +11,18 @@ const workIds = [
 export const withBase = (path: string) =>
   `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${path.replace(/^\//, '')}`;
 
+const workVideoUrls = import.meta.glob<string>('/src/assets/works/*/videos/*.{mp4,webm}', {
+  eager: true,
+  import: 'default',
+  query: '?url&no-inline',
+});
+
+export function getWorkVideoUrl(path: string) {
+  const url = workVideoUrls[`/src/assets/works/${path}`];
+  if (!url) throw new Error(`Work video asset "${path}" could not be resolved.`);
+  return url;
+}
+
 export async function getOrderedWorks() {
   const works = await getCollection('works');
   const worksById = new Map(works.map((work) => [work.id, work]));

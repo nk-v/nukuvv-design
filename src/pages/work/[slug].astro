@@ -2,7 +2,7 @@
 import { Image, getImage } from 'astro:assets';
 import UnderlinedLink from '../../components/UnderlinedLink.astro';
 import Base from '../../layouts/Base.astro';
-import { getOrderedWorks, withBase } from '../../lib/works';
+import { getOrderedWorks, getWorkVideoUrl, withBase } from '../../lib/works';
 
 export async function getStaticPaths() {
   const works = await getOrderedWorks();
@@ -18,7 +18,7 @@ const poster = async (src?: any) => (src ? (await getImage({ src, width: 1600 })
 const items = await Promise.all(
   work.data.media.map(async (m) =>
     m.type === 'video'
-      ? { ...m, url: withBase(m.src), posterUrl: await poster(m.poster) }
+      ? { ...m, url: getWorkVideoUrl(m.src), posterUrl: await poster(m.poster) }
       : m,
   ),
 );

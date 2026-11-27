@@ -8,10 +8,10 @@ import { join } from 'node:path';
 const source = `---
 title: Invalid work fixture
 aspectRatio: "4 / 5"
-cover: ../../assets/works/work-01/01.jpg
+cover: ../../assets/works/fresh_breezer/01.jpg
 media:
   - type: image
-    src: ../../assets/works/work-01/01.jpg
+    src: ../../assets/works/fresh_breezer/01.jpg
 ---
 `;
 const invalidWorks = [
@@ -23,8 +23,8 @@ const invalidWorks = [
   {
     field: 'video source',
     content: source.replace(
-      'type: image\n    src: ../../assets/works/work-01/01.jpg',
-      'type: video\n    src: videos/missing.mp4',
+      'type: image\n    src: ../../assets/works/fresh_breezer/01.jpg',
+      'type: video\n    src: fresh_breezer/videos/missing.mp4',
     ),
     message: /Video file does not exist/,
   },

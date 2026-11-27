@@ -9,10 +9,39 @@ test('gallery distributes works across columns from left to right', async ({ pag
     )),
   );
   expect(titlesByColumn).toEqual([
-    ['Work 01', 'CRESTA'],
+    ['FRESH BREEZER', 'CRESTA'],
     ['HANDS', 'iPhone Disintegration'],
     ['SHELL'],
   ]);
+});
+
+test('Fresh Breezer loads and plays its preview only when visible', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 70 });
+  await page.goto('./');
+  const card = page.getByRole('link', { name: 'FRESH BREEZER' });
+  const video = card.locator('video');
+
+  await expect(video).not.toHaveAttribute('src');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(video).toHaveAttribute('src', /\/fresh-breezer-preview(?:\.[\w-]+)?\.mp4$/);
+  await expect(video).toHaveJSProperty('muted', true);
+  await expect(video).toHaveJSProperty('loop', true);
+  await expect(video).toHaveJSProperty('playsInline', true);
+  await expect.poll(() => video.evaluate((element) => element.currentTime)).toBeGreaterThan(0);
+  await expect(video).toHaveAttribute('data-playing', '');
+  await expect(card).not.toBeFocused();
+
+  await page.setViewportSize({ width: 1280, height: 70 });
+  await expect(video).toHaveJSProperty('paused', true);
+  await expect(video).not.toHaveAttribute('data-playing');
+});
+
+test('Fresh Breezer shows its cover with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  const card = page.getByRole('link', { name: 'FRESH BREEZER' });
+  await expect(card.locator('img')).toBeVisible();
+  await expect(card.locator('video')).not.toHaveAttribute('src');
 });
 
 test('cover aspect ratios hold as the column widths change', async ({ page }) => {
