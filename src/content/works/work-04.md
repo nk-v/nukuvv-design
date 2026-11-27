@@ -1,5 +1,5 @@
 ---
-title: Work 04
+title: CRESTA
 width: 3
 height: 2
 cover: ../../assets/works/work-04/01.jpg

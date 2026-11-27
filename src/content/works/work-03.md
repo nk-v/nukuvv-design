@@ -1,5 +1,5 @@
 ---
-title: Work 03
+title: SHELL
 width: 2
 height: 3
 cover: ../../assets/works/work-03/01.jpg

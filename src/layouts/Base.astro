@@ -1,12 +1,26 @@
 ---
-import { withBase } from '../lib/works';
+import { withBase } from "../lib/works";
 
-interface Props { title?: string; pageName?: string; ogImage?: string; ogType?: string; description?: string }
-const siteName = 'NUKUVV DESIGN';
-const { pageName, title = pageName ? `${pageName} — ${siteName}` : siteName, ogImage, ogType = 'website', description } = Astro.props;
-const abs = (u: string) => (Astro.site ? new URL(u, Astro.site).href : undefined);
+interface Props {
+  title?: string;
+  pageName?: string;
+  ogImage?: string;
+  ogType?: string;
+  description?: string;
+}
+const siteName = "NUKUVV DESIGN";
+const {
+  pageName,
+  title = pageName ? `${pageName} — ${siteName}` : siteName,
+  ogImage,
+  ogType = "website",
+  description,
+} = Astro.props;
+const abs = (u: string) =>
+  Astro.site ? new URL(u, Astro.site).href : undefined;
 const ogUrl = ogImage ? abs(ogImage) : undefined;
 ---
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -15,38 +29,55 @@ const ogUrl = ogImage ? abs(ogImage) : undefined;
     <title>{title}</title>
     <meta property="og:title" content={title} />
     <meta property="og:type" content={ogType} />
-    {Astro.site && <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />}
+    {Astro.site && (
+      <meta
+        property="og:url"
+        content={new URL(Astro.url.pathname, Astro.site).href}
+      />
+    )}
     {description && <meta property="og:description" content={description} />}
     {ogUrl && <meta property="og:image" content={ogUrl} />}
-    <link rel="icon" href={withBase('favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={withBase("favicon.svg")} type="image/svg+xml" />
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href={withBase('/')}>{siteName}</a>
+      <a class="brand" href={withBase("/")}>
+        {siteName}
+      </a>
       <nav>
-        <a href={withBase('/')}>GALLERY</a>
-        <a href={withBase('cv')}>CV</a>
+        <a href={withBase("/")}>GALLERY</a>
+        <a href={withBase("cv")}>CV</a>
       </nav>
     </header>
-    <main><slot /></main>
+    <main>
+      <slot />
+    </main>
     <script>
-      const bar = document.querySelector<HTMLElement>('.topbar');
+      const bar = document.querySelector<HTMLElement>(".topbar");
       let last = window.scrollY;
-      window.addEventListener('scroll', () => {
-        const y = window.scrollY;
-        if (!bar) return;
-        const hide = y > last && y > bar.offsetHeight;
-        if (y <= 0 || y < last) bar.classList.remove('topbar--hidden');
-        else if (hide) bar.classList.add('topbar--hidden');
-        last = y;
-      }, { passive: true });
+      window.addEventListener(
+        "scroll",
+        () => {
+          const y = window.scrollY;
+          if (!bar) return;
+          const hide = y > last && y > bar.offsetHeight;
+          if (y <= 0 || y < last) bar.classList.remove("topbar--hidden");
+          else if (hide) bar.classList.add("topbar--hidden");
+          last = y;
+        },
+        { passive: true },
+      );
     </script>
   </body>
 </html>
 
 <style is:global>
-  :root { --heading-size: clamp(1rem, 5vw, 1.5rem); }
-  * { box-sizing: border-box; }
+  :root {
+    --heading-size: clamp(1rem, 5vw, 1.5rem);
+  }
+  * {
+    box-sizing: border-box;
+  }
   body {
     margin: 0;
     background: #fff;
@@ -55,23 +86,76 @@ const ogUrl = ogImage ? abs(ogImage) : undefined;
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
-  a { color: inherit; text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  h1, h2, .topbar { font-weight: 400; }
-  h1, .topbar { font-size: var(--heading-size); }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  a:not(.pdf, [data-work]) {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: left bottom;
+    background-repeat: no-repeat;
+    background-size: 0% 1px;
+  }
+  a:not(.pdf, [data-work]):is(:hover, :focus-visible) {
+    background-size: 100% 1px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    a:not(.pdf, [data-work]) {
+      transition: background-size 0.24s ease-out;
+    }
+  }
+  @media (forced-colors: active) {
+    a:not(.pdf, [data-work]):is(:hover, :focus-visible) {
+      text-decoration: underline;
+    }
+  }
+  h1,
+  h2,
   .topbar {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 1;
-    display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
-    padding: 1rem 1.5rem; background: #fff;
+    font-weight: 400;
+  }
+  h1,
+  .topbar {
+    font-size: var(--heading-size);
+  }
+  .topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    background: #fff;
     transition: transform 0.2s;
   }
-  .topbar--hidden:not(:focus-within) { transform: translateY(-100%); }
-  .brand, .cv h2 { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 500; }
-  .topbar nav { display: flex; gap: 1.5rem; }
-  main { padding: 5rem 1.5rem 2rem; }
+  .topbar--hidden:not(:focus-within) {
+    transform: translateY(-100%);
+  }
+  .brand,
+  .cv h2 {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 500;
+  }
+  .topbar nav {
+    display: flex;
+    gap: 1.5rem;
+  }
+  main {
+    padding: 5rem 1.5rem 2rem;
+  }
   @media (max-width: 420px) {
-    .topbar { padding-inline: 1rem; }
-    .topbar nav { gap: 0.75rem; }
-    main { padding-inline: 1rem; }
+    .topbar {
+      padding-inline: 1rem;
+    }
+    .topbar nav {
+      gap: 0.75rem;
+    }
+    main {
+      padding-inline: 1rem;
+    }
   }
 </style>

@@ -1,5 +1,5 @@
 ---
-title: Work 01
+title: Fresh Breezer
 width: 4
 height: 3
 cover: ../../assets/works/work-01/01.jpg

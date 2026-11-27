@@ -1,5 +1,5 @@
 ---
-title: Work 02
+title: HANDS
 width: 2
 height: 2
 cover: ../../assets/works/work-02/01.jpg

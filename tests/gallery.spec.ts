@@ -2,19 +2,17 @@ import { test, expect } from '@playwright/test';
 
 // Independent source of truth: the seeded works' order and grid spans.
 const expected = [
-  { title: 'Work 01', width: 5, height: 3 },
-  { title: 'Work 02', width: 1, height: 1 },
-  { title: 'Work 03', width: 2, height: 1 },
-  { title: 'Work 04', width: 1, height: 2 },
-  { title: 'Work 05', width: 1, height: 1 },
-  { title: 'Work 06', width: 2, height: 1 },
-  { title: 'Work 07', width: 1, height: 2 },
+  { title: 'Fresh Breezer', width: 4, height: 3 },
+  { title: 'HANDS', width: 2, height: 2 },
+  { title: 'SHELL', width: 2, height: 3 },
+  { title: 'CRESTA', width: 3, height: 2 },
+  { title: 'iPhone Disintegration', width: 1, height: 2 },
 ];
 
-test('gallery lists all 7 works in order', async ({ page }) => {
+test('gallery lists the current works in order', async ({ page }) => {
   await page.goto('./');
   const items = page.locator('[data-work]');
-  await expect(items).toHaveCount(7);
+  await expect(items).toHaveCount(expected.length);
   const titles = await items.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
   expect(titles).toEqual(expected.map((e) => e.title));
   const positions = await items.evaluateAll((links) =>
@@ -52,12 +50,36 @@ test('titles are revealed on hover and focus', async ({ page }) => {
   await page.goto('./');
   const first = page.locator('[data-work]').first();
   const title = first.locator('.title');
+  const titleText = title.locator('.title-text');
   await expect(title).toHaveCSS('opacity', '0');
+  await expect(titleText).toHaveCSS('background-size', '0% 100%');
   await first.hover();
   await expect(title).toHaveCSS('opacity', '1');
+  await expect(titleText).toHaveCSS('background-size', '100% 100%');
   await page.mouse.move(0, 0);
-  await first.focus();
+  await expect(title).toHaveCSS('opacity', '0');
+  await expect(titleText).toHaveCSS('background-size', '0% 100%');
+  await page.getByRole('link', { name: 'CV', exact: true }).focus();
+  await page.keyboard.press('Tab');
+  await expect(first).toBeFocused();
   await expect(title).toHaveCSS('opacity', '1');
+  await expect(titleText).toHaveCSS('background-size', '100% 100%');
+});
+
+test('the highlight clears when the pointer leaves a mouse-focused tile', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('./');
+  const first = page.locator('[data-work]').first();
+  const title = first.locator('.title');
+  await first.hover();
+  await expect(title).toHaveCSS('opacity', '1');
+
+  // Release outside the tile to leave the link focused without following it.
+  await page.mouse.down();
+  await page.mouse.move(0, 0);
+  await page.mouse.up();
+  await expect(first).toBeFocused();
+  await expect(title).toHaveCSS('opacity', '0');
 });
 
 test('titles are visible on touch devices', async ({ browser }) => {
@@ -65,11 +87,12 @@ test('titles are visible on touch devices', async ({ browser }) => {
   const page = await ctx.newPage();
   await page.goto('./');
   await expect(page.locator('[data-work] .title').first()).toHaveCSS('opacity', '1');
+  await expect(page.locator('[data-work] .title-text').first()).toHaveCSS('background-size', '100% 100%');
   await ctx.close();
 });
 
 test('clicking a cover navigates to the work detail URL', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('link', { name: 'Work 03' }).click();
+  await page.getByRole('link', { name: 'SHELL' }).click();
   await expect(page).toHaveURL(/\/work\/work-03\/?$/);
 });

@@ -6,8 +6,6 @@ const workIds = [
   'work-03',
   'work-04',
   'work-05',
-  'work-06',
-  'work-07',
 ];
 
 export const withBase = (path: string) =>

@@ -1,5 +1,5 @@
 ---
-title: Work 05
+title: iPhone Disintegration
 width: 1
 height: 2
 cover: ../../assets/works/work-05/01.jpg

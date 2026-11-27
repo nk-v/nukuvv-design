@@ -21,9 +21,9 @@ async function openWorkWithVideo(page: Page) {
 
 test('gallery click-through opens the matching detail page', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('link', { name: 'Work 02' }).click();
+  await page.getByRole('link', { name: 'HANDS' }).click();
   await expect(page).toHaveURL(/\/work\/work-02\/?$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Work 02');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('HANDS');
 });
 
 test('media is stacked full width in listed order and the video plays inline', async ({ page }) => {
@@ -85,7 +85,7 @@ test('the two carousels show all of their self-hosted images in order', async ({
 });
 
 test('every work links back to its original Instagram post', async ({ page }) => {
-  const posts = ['CzRC3hPNU53', 'DT71tvkgnZv', 'CyX6H4Jt4Q4', 'DKffCpdt5nA', 'DM_Bt3rt_W3', 'Cztuu-QNIA2', 'Cx2Ja_XNNnB'];
+  const posts = ['CzRC3hPNU53', 'DT71tvkgnZv', 'CyX6H4Jt4Q4', 'DKffCpdt5nA', 'DM_Bt3rt_W3'];
   for (const [i, id] of posts.entries()) {
     await page.goto(`work/work-0${i + 1}`);
     const suffix = i === 1 || i === 3 ? '?img_index=1' : '';
@@ -103,14 +103,14 @@ test('next/back links move between works and are absent at the ends', async ({ p
   await page.goto('work/work-01');
   await expect(page.getByRole('link', { name: /back/i })).toHaveCount(0);
   await expect(page.getByRole('link', { name: /next/i })).toHaveCount(1);
-  await page.goto('work/work-07');
+  await page.goto('work/work-05');
   await expect(page.getByRole('link', { name: /next/i })).toHaveCount(0);
 });
 
 test('open graph tags are present per work', async ({ page }) => {
   await page.goto('work/work-03');
-  await expect(page).toHaveTitle('Work 03 — NUKUVV DESIGN');
-  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Work 03 — NUKUVV DESIGN');
+  await expect(page).toHaveTitle('SHELL — NUKUVV DESIGN');
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'SHELL — NUKUVV DESIGN');
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https:\/\/.+/);
 });
