@@ -6,6 +6,9 @@ mediaWidth: 60
 cover: ../../assets/works/hands/01.jpg
 instagram: https://www.instagram.com/p/DT71tvkgnZv/?img_index=1
 media:
+  - type: video
+    src: hands/videos/hands-full.mp4
+    poster: ../../assets/works/hands/video-poster.jpg
   - type: image
     src: ../../assets/works/hands/01.jpg
     alt: Metallic figures interlocked with green highlights

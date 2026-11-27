@@ -9,9 +9,9 @@ test('gallery distributes works across columns from left to right', async ({ pag
     )),
   );
   expect(titlesByColumn).toEqual([
-    ['FRESH BREEZER', 'CRESTA'],
-    ['HANDS', 'iPhone Disintegration'],
-    ['SHELL'],
+    ['FRESH BREEZER', 'CRESTA', 'IN VERSE'],
+    ['HANDS', 'CLOTHS', 'META VERSE'],
+    ['iPhone Disintegration', 'RANDOM', 'REDS'],
   ]);
 });
 
@@ -49,7 +49,7 @@ test('cover aspect ratios hold as the column widths change', async ({ page }) =>
   const ratios = await page.locator('[data-work]').evaluateAll((tiles) =>
     tiles.map((tile) => getComputedStyle(tile).aspectRatio),
   );
-  expect(ratios).toHaveLength(5);
+  expect(ratios).toHaveLength(9);
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const boxes = await page.locator('[data-work] img').evaluateAll((covers) =>
@@ -115,6 +115,6 @@ test('titles are visible on touch devices', async ({ browser }) => {
 
 test('clicking a cover navigates to the work detail URL', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('link', { name: 'SHELL' }).click();
-  await expect(page).toHaveURL(/\/work\/shell\/?$/);
+  await page.getByRole('link', { name: 'CLOTHS' }).click();
+  await expect(page).toHaveURL(/\/work\/cloths\/?$/);
 });

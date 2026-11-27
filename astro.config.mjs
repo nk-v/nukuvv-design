@@ -12,7 +12,8 @@ export default defineConfig({
   redirects: {
     '/work/work-01': `${workBase}/fresh-breezer`,
     '/work/work-02': `${workBase}/hands`,
-    '/work/work-03': `${workBase}/shell`,
+    '/work/work-03': `${workBase}/cloths`,
+    '/work/shell': `${workBase}/cloths`,
     '/work/work-04': `${workBase}/cresta`,
     '/work/work-05': `${workBase}/iphone-disintegration`,
   },
