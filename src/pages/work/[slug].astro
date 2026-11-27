@@ -1,8 +1,8 @@
 ---
-import { Image, getImage } from 'astro:assets';
-import UnderlinedLink from '../../components/UnderlinedLink.astro';
-import Base from '../../layouts/Base.astro';
-import { getOrderedWorks, getWorkVideoUrl, withBase } from '../../lib/works';
+import { Image, getImage, type ImageMetadata } from "astro:assets";
+import UnderlinedLink from "../../components/UnderlinedLink.astro";
+import Base from "../../layouts/Base.astro";
+import { getOrderedWorks, getWorkVideoUrl, withBase } from "../../lib/works";
 
 export async function getStaticPaths() {
   const works = await getOrderedWorks();
@@ -13,42 +13,100 @@ export async function getStaticPaths() {
 }
 
 const { work, prev, next } = Astro.props;
-const og = await getImage({ src: work.data.cover, width: 1200, format: 'jpeg' });
-const poster = async (src?: any) => (src ? (await getImage({ src, width: 1600 })).src : undefined);
+const { title, year, description, instagram, mediaWidth = 50 } = work.data;
+const og = await getImage({
+  src: work.data.cover,
+  width: 1200,
+  format: "jpeg",
+});
+const poster = async (src?: ImageMetadata) =>
+  src ? (await getImage({ src, width: 1600 })).src : undefined;
 const items = await Promise.all(
   work.data.media.map(async (m) =>
-    m.type === 'video'
+    m.type === "video"
       ? { ...m, url: getWorkVideoUrl(m.src), posterUrl: await poster(m.poster) }
       : m,
   ),
 );
 ---
-<Base pageName={work.data.title} ogType="article" ogImage={og.src} description={work.data.description}>
-  <article class="work">
-    <h1>{work.data.title}</h1>
-    {work.data.year && <p class="meta">{work.data.year}</p>}
-    {work.data.description && <p class="meta">{work.data.description}</p>}
+
+<Base
+  pageName={title}
+  ogType="article"
+  ogImage={og.src}
+  description={description}
+>
+  <article
+    class="work"
+    aria-labelledby="work-title"
+    style={{
+      "--media-column": `${mediaWidth}fr`,
+      "--details-column": `${100 - mediaWidth}fr`,
+    }}
+  >
     <div class="stack">
       {items.map((m) =>
-        m.type === 'image' ? (
-          <Image data-media src={m.src} alt={m.alt ?? ''} widths={[800, 1200, 1600]} sizes="100vw" loading="lazy" />
+        m.type === "image" ? (
+          <Image
+            data-media
+            src={m.src}
+            alt={m.alt ?? ""}
+            widths={[800, 1200, 1600]}
+            sizes={`${mediaWidth}vw`}
+            loading="lazy"
+          />
         ) : (
-          <video data-media controls tabindex="0" src={m.url} poster={m.posterUrl} muted loop playsinline preload="none" />
+          <video
+            data-media
+            controls
+            tabindex="0"
+            aria-label={title}
+            src={m.url}
+            poster={m.posterUrl}
+            width={m.poster?.width}
+            height={m.poster?.height}
+            muted
+            loop
+            playsinline
+            preload="none"
+          />
         ),
       )}
     </div>
-    {work.data.instagram && (
-      <p><UnderlinedLink href={work.data.instagram} rel="noopener" target="_blank">View on Instagram</UnderlinedLink></p>
-    )}
+    <div class="details">
+      <h1 id="work-title">{title}</h1>
+      {year && <p>{year}</p>}
+      {description && <p>{description}</p>}
+      {instagram && (
+        <p>
+          <UnderlinedLink href={instagram} rel="noopener" target="_blank">
+            View on Instagram
+          </UnderlinedLink>
+        </p>
+      )}
+    </div>
     <nav class="pager">
-      {prev ? <UnderlinedLink rel="prev" href={withBase(`work/${prev.id}`)}>← Back</UnderlinedLink> : <span />}
-      {next ? <UnderlinedLink rel="next" href={withBase(`work/${next.id}`)}>Next →</UnderlinedLink> : <span />}
+      {prev ? (
+        <UnderlinedLink rel="prev" href={withBase(`work/${prev.id}`)}>
+          ← Back
+        </UnderlinedLink>
+      ) : (
+        <span />
+      )}
+      {next ? (
+        <UnderlinedLink rel="next" href={withBase(`work/${next.id}`)}>
+          Next →
+        </UnderlinedLink>
+      ) : (
+        <span />
+      )}
     </nav>
   </article>
 </Base>
 
 <script>
-  const videos = document.querySelectorAll<HTMLVideoElement>('video[data-media]');
+  const videos =
+    document.querySelectorAll<HTMLVideoElement>("video[data-media]");
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       const v = e.target as HTMLVideoElement;
@@ -61,21 +119,55 @@ const items = await Promise.all(
   videos.forEach((v) => {
     v.controls = false;
     io.observe(v);
-    v.addEventListener('mouseenter', show(v));
-    v.addEventListener('mouseleave', hide(v));
-    v.addEventListener('focus', show(v));
-    v.addEventListener('blur', hide(v));
-    v.addEventListener('touchstart', show(v), { passive: true });
+    v.addEventListener("mouseenter", show(v));
+    v.addEventListener("mouseleave", hide(v));
+    v.addEventListener("focus", show(v));
+    v.addEventListener("blur", hide(v));
+    v.addEventListener("touchstart", show(v), { passive: true });
   });
-  document.addEventListener('touchstart', (e) => {
-    videos.forEach((v) => { if (e.target !== v) v.controls = false; });
-  }, { passive: true });
+  document.addEventListener(
+    "touchstart",
+    (e) => {
+      videos.forEach((v) => {
+        if (e.target !== v) v.controls = false;
+      });
+    },
+    { passive: true },
+  );
 </script>
 
 <style>
-  .work h1 { margin: 0 0 0.5rem; }
-  .meta { margin: 0 0 0.5rem; }
-  .stack { display: flex; flex-direction: column; gap: 0.5rem; margin: 1rem 0; }
-  .stack :global([data-media]) { width: 100%; height: auto; display: block; }
-  .pager { display: flex; justify-content: space-between; margin-top: 2rem; }
+  .work {
+    display: grid;
+    grid-template-columns: minmax(0, var(--media-column)) minmax(
+        0,
+        var(--details-column)
+      );
+    gap: 1.5rem clamp(1rem, 2vw, 4rem);
+    align-items: start;
+  }
+  .details {
+    display: grid;
+    gap: 0.5rem;
+    overflow-wrap: anywhere;
+  }
+  .details :is(h1, p) {
+    margin: 0;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .stack :global([data-media]) {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .pager {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+  }
 </style>

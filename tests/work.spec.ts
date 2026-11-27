@@ -26,16 +26,47 @@ test('gallery click-through opens the matching detail page', async ({ page }) =>
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('HANDS');
 });
 
-test('media is stacked full width in listed order and the video plays inline', async ({ page }) => {
+test('Hands uses a wider media column and other works use the 40% default', async ({ page }) => {
+  for (const width of [1000, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const work of ['01', '02', '03', '04', '05']) {
+      await page.goto(`work/work-${work}`);
+      const media = (await page.locator('[data-media]').first().boundingBox())!;
+      const heading = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+      expect(media.width / (media.width + heading.width)).toBeCloseTo(work === '02' ? 0.6 : 0.4);
+      expect(heading.x).toBeGreaterThan(media.x + media.width);
+      expect(heading.y).toBeCloseTo(media.y);
+      expect(heading.x + heading.width).toBeLessThan(width);
+    }
+  }
+});
+
+test('Fresh Breezer uses the full video as its detail media', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 600 });
+  await page.goto('work/work-01');
+  const media = page.locator('[data-media]');
+  await expect(media).toHaveCount(1);
+  const video = page.locator('video[data-media]');
+  await expect(video).toHaveAttribute('src', /\/_astro\/fresh-breezer-full\..+\.mp4$/);
+  await expect(video).toHaveAttribute('poster', /\/_astro\/01\./);
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0)).toBe(true);
+
+  const player = (await video.boundingBox())!;
+  expect(player.width).toBeGreaterThan(350);
+  expect(player.width / player.height).toBeCloseTo(720 / 1280);
+});
+
+test('media fills the left column in listed order and the video plays inline', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 800 });
   await openWorkWithVideo(page);
   const media = page.locator('[data-media]');
   expect(await media.evaluateAll((els) => els.map((e) => e.tagName))).toEqual(['IMG', 'IMG', 'IMG', 'VIDEO']);
   const boxes = await media.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()));
-  expect(boxes[0].width).toBeGreaterThan(900);
-  expect(boxes[1].width).toBeGreaterThan(900);
-  expect(boxes[1].top).toBeGreaterThanOrEqual(boxes[0].bottom - 1);
-  expect(boxes[3].top).toBeGreaterThanOrEqual(boxes[2].bottom - 1);
+  for (let i = 1; i < boxes.length; i++) {
+    expect(boxes[i].width).toBeCloseTo(boxes[0].width);
+    expect(boxes[i].left).toBeCloseTo(boxes[0].left);
+    expect(boxes[i].top).toBeGreaterThanOrEqual(boxes[i - 1].bottom);
+  }
 
   const video = page.locator('video[data-media]');
   await expect(video).toHaveJSProperty('muted', true);
@@ -46,10 +77,11 @@ test('media is stacked full width in listed order and the video plays inline', a
 });
 
 test('video controls appear on hover and videos pause when off-screen', async ({ page }) => {
-  await page.setViewportSize({ width: 1000, height: 600 });
+  await page.setViewportSize({ width: 1000, height: 450 });
   await openWorkWithVideo(page);
   const video = page.locator('video[data-media]');
   await video.scrollIntoViewIfNeeded();
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
   await video.hover();
   await expect(video).toHaveJSProperty('controls', true);
   await page.mouse.move(0, 0);
@@ -65,7 +97,6 @@ test('video controls appear on hover and videos pause when off-screen', async ({
   await page.locator('h1').dispatchEvent('touchstart', { bubbles: true });
   await expect(video).toHaveJSProperty('controls', false);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.locator('h1').scrollIntoViewIfNeeded();
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
 });
 

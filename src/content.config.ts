@@ -15,6 +15,7 @@ const works = defineCollection({
     z.object({
       title: z.string().min(1),
       aspectRatio: z.string().regex(/^[1-9][0-9]*\s*\/\s*[1-9][0-9]*$/, 'Use a positive width / height ratio, such as "4 / 5".'),
+      mediaWidth: z.number().gt(0).lt(100).optional(),
       cover: image(),
       previewVideo: videoSource.optional(),
       media: z
