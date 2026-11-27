@@ -1,5 +1,6 @@
 ---
 import { Image, getImage } from 'astro:assets';
+import UnderlinedLink from '../../components/UnderlinedLink.astro';
 import Base from '../../layouts/Base.astro';
 import { getOrderedWorks, withBase } from '../../lib/works';
 
@@ -36,10 +37,12 @@ const items = await Promise.all(
         ),
       )}
     </div>
-    {work.data.instagram && <p><a href={work.data.instagram} rel="noopener" target="_blank">View on Instagram</a></p>}
+    {work.data.instagram && (
+      <p><UnderlinedLink href={work.data.instagram} rel="noopener" target="_blank">View on Instagram</UnderlinedLink></p>
+    )}
     <nav class="pager">
-      {prev ? <a rel="prev" href={withBase(`work/${prev.id}`)}>← Back</a> : <span />}
-      {next ? <a rel="next" href={withBase(`work/${next.id}`)}>Next →</a> : <span />}
+      {prev ? <UnderlinedLink rel="prev" href={withBase(`work/${prev.id}`)}>← Back</UnderlinedLink> : <span />}
+      {next ? <UnderlinedLink rel="next" href={withBase(`work/${next.id}`)}>Next →</UnderlinedLink> : <span />}
     </nav>
   </article>
 </Base>
