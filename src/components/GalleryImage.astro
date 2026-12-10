@@ -8,58 +8,70 @@ interface Props {
 }
 
 const { work } = Astro.props;
-const { aspectRatio, cover, previewVideo, title } = work.data;
+const { columnSpan = 1, cover, previewVideo, title } = work.data;
 ---
 
-<a class="item" style={{ "aspect-ratio": aspectRatio }} data-work aria-label={title} href={withBase(`work/${work.id}`)}>
+<a
+  class="item"
+  data-work
+  aria-label={title}
+  href={withBase(`work/${work.id}`)}
+  style={{ "--column-span": columnSpan }}
+>
   <div class="image">
     <Image class="picture" src={cover} alt="" loading="lazy" />
     {previewVideo && (
-      <video class="picture preview" data-preview-src={getWorkVideoUrl(previewVideo)}
-        aria-hidden="true" muted loop playsinline preload="none" />
+      <video
+        class="picture preview"
+        data-preview-src={getWorkVideoUrl(previewVideo)}
+        aria-hidden="true"
+        muted
+        loop
+        playsinline
+        preload="none"
+      />
     )}
   </div>
-  <span class="title" aria-hidden="true"><span class="title-text">{title}</span></span>
+  <span class="title" aria-hidden="true">
+    <span class="title-text">{title}</span>
+  </span>
 </a>
 
 <script>
-  const previews = document.querySelectorAll<HTMLVideoElement>("video[data-preview-src]");
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      const preview = entry.target as HTMLVideoElement;
-      if (!entry.isIntersecting || reducedMotion.matches) {
-        preview.pause();
-        continue;
-      }
-      if (!preview.hasAttribute("src")) {
-        preview.src = preview.dataset.previewSrc!;
-      }
-      preview.play().catch(() => preview.removeAttribute("data-playing"));
+  const hoverPreview = matchMedia(
+    "(any-hover: hover) and (prefers-reduced-motion: no-preference)",
+  );
+
+  for (const preview of document.querySelectorAll<HTMLVideoElement>("video[data-preview-src]")) {
+    const card = preview.closest("a");
+    const source = preview.dataset.previewSrc;
+    if (!card || !source) continue;
+
+    function stopPreview() {
+      preview.pause();
+      preview.removeAttribute("data-playing");
     }
-  });
 
-  for (const preview of previews) {
-    preview.addEventListener("playing", () => preview.setAttribute("data-playing", ""));
-    preview.addEventListener("pause", () => preview.removeAttribute("data-playing"));
-    preview.addEventListener("error", () => preview.removeAttribute("data-playing"));
+    card.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "touch" || !hoverPreview.matches) return;
+      if (!preview.hasAttribute("src")) preview.src = source;
+      void preview.play().catch(() => {
+        // Keep showing the cover if playback is interrupted or unavailable.
+      });
+    });
+    card.addEventListener("pointerleave", stopPreview);
+    card.addEventListener("pointercancel", stopPreview);
+    hoverPreview.addEventListener("change", stopPreview);
+    preview.addEventListener("playing", () => {
+      if (!preview.paused) preview.setAttribute("data-playing", "");
+    });
+    preview.addEventListener("error", stopPreview);
   }
-
-  function updatePreviews() {
-    if (reducedMotion.matches) {
-      observer.disconnect();
-      previews.forEach((preview) => preview.pause());
-    } else {
-      previews.forEach((preview) => observer.observe(preview));
-    }
-  }
-
-  reducedMotion.addEventListener("change", updatePreviews);
-  updatePreviews();
 </script>
 
 <style>
   .item {
+    grid-column: span min(var(--column-span), var(--gallery-columns));
     display: block;
     position: relative;
     width: 100%;
@@ -89,7 +101,7 @@ const { aspectRatio, cover, previewVideo, title } = work.data;
     opacity: 0;
     pointer-events: none;
   }
-  .preview[data-playing] {
+  .item:hover .preview[data-playing] {
     opacity: 1;
   }
   .title {
@@ -108,7 +120,8 @@ const { aspectRatio, cover, previewVideo, title } = work.data;
     transition: opacity 0.15s ease-in-out;
   }
   .title-text {
-    background: linear-gradient(#fff, #fff) left / var(--title-background-width) 100% no-repeat;
+    background: linear-gradient(#fff, #fff) left / var(--title-background-width)
+      100% no-repeat;
   }
   .item:hover .title,
   .item:focus-visible .title {

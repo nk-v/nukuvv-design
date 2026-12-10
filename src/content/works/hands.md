@@ -1,7 +1,6 @@
 ---
 title: HANDS
 releaseDate: "2026-01-08"
-aspectRatio: "5 / 4"
 mediaWidth: 60
 cover: ../../assets/works/hands/01.jpg
 instagram: https://www.instagram.com/p/DT71tvkgnZv/?img_index=1

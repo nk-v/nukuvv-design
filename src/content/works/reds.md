@@ -1,7 +1,6 @@
 ---
 title: REDS
 releaseDate: "2022-02-28"
-aspectRatio: "4 / 5"
 cover: ../../assets/works/reds/preview.jpg
 media:
   - type: image

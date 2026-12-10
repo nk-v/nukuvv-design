@@ -1,7 +1,6 @@
 ---
 title: CLOTHS
 releaseDate: "2023-10-14"
-aspectRatio: "4 / 5"
 cover: ../../assets/works/cloth/01.jpg
 instagram: https://www.instagram.com/p/CyX6H4Jt4Q4/
 media:

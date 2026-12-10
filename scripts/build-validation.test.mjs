@@ -8,7 +8,7 @@ import { join } from 'node:path';
 const source = `---
 title: Invalid work fixture
 releaseDate: "2025-01-01"
-aspectRatio: "4 / 5"
+columnSpan: 2
 cover: ../../assets/works/fresh-breezer/01.jpg
 media:
   - type: image
@@ -22,9 +22,9 @@ const invalidWorks = [
     message: /releaseDate:/,
   },
   {
-    field: 'cover aspect ratio',
-    content: source.replace('aspectRatio: "4 / 5"', 'aspectRatio: "4 / 0"'),
-    message: /aspectRatio:/,
+    field: 'gallery column span',
+    content: source.replace('columnSpan: 2', 'columnSpan: 0'),
+    message: /columnSpan:/,
   },
   {
     field: 'video source',

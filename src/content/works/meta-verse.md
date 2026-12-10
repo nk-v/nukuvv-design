@@ -1,7 +1,6 @@
 ---
 title: META VERSE
 releaseDate: "2022-09-11"
-aspectRatio: "4 / 5"
 cover: ../../assets/works/meta-verse/preview.jpg
 media:
   - type: video

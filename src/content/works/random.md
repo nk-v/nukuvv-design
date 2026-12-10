@@ -1,7 +1,6 @@
 ---
 title: RANDOM
 releaseDate: "2023-10-01"
-aspectRatio: "4 / 5"
 cover: ../../assets/works/random/01.jpg
 media:
   - type: image

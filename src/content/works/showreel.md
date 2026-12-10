@@ -2,8 +2,8 @@
 title: Showreel
 releaseDate: "2026-12-10"
 pin: true
-aspectRatio: "16 / 9"
 mediaWidth: 66.67
+columnSpan: 2
 cover: ../../assets/works/showreel/poster.jpg
 media:
   - type: video

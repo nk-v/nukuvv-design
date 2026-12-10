@@ -1,32 +1,31 @@
 import { test, expect } from '@playwright/test';
 
-test('the first work starts beside the showreel on desktop and below it on mobile', async ({ page }) => {
+test('the Showreel preview spans two columns where space permits', async ({ page }) => {
   await page.goto('./');
-  const gallery = page.locator('.gallery');
+  const gallery = page.locator('.grid');
   const showreel = gallery.getByRole('link', { name: 'Showreel', exact: true });
+  const firstWork = gallery.getByRole('link', { name: 'FRESH BREEZER', exact: true });
   await expect(showreel.locator('img')).toBeVisible();
   await expect(showreel.locator('video')).toHaveCount(0);
-  const columns = gallery.locator('.column');
-  const columnLocators = await columns.all();
-  for (const width of [1280, 390]) {
+
+  for (const [width, columns] of [[1280, 3], [900, 2], [390, 1]]) {
     await page.setViewportSize({ width, height: 900 });
     const galleryBox = (await gallery.boundingBox())!;
-    const videoBox = (await showreel.boundingBox())!;
-    const [first, second, third] = await Promise.all(
-      columnLocators.map(async (column) => (await column.boundingBox())!),
-    );
-    expect(videoBox.x).toBeCloseTo(galleryBox.x);
-    expect(videoBox.y).toBeCloseTo(galleryBox.y);
-    expect(videoBox.x + videoBox.width).toBeCloseTo(third.x + third.width);
-    expect(second.y).toBeCloseTo(videoBox.y + videoBox.height + 8);
-    expect(third.y).toBeCloseTo(second.y);
-    if (width === 1280) {
-      expect(first.x).toBeCloseTo(videoBox.x + videoBox.width + 8);
-      expect(first.y).toBeCloseTo(videoBox.y);
-      expect(second.x).toBeCloseTo(videoBox.x);
+    const previewBox = (await showreel.locator('img').boundingBox())!;
+    const firstWorkBox = (await firstWork.boundingBox())!;
+    const columnWidth = (galleryBox.width - (columns - 1) * 8) / columns;
+    const span = Math.min(2, columns);
+
+    expect(previewBox.x).toBeCloseTo(galleryBox.x);
+    expect(previewBox.y).toBeCloseTo(galleryBox.y);
+    expect(previewBox.width).toBeCloseTo(span * columnWidth + (span - 1) * 8, 1);
+    expect(firstWorkBox.width).toBeCloseTo(columnWidth, 1);
+    if (columns === 3) {
+      expect(firstWorkBox.x).toBeCloseTo(previewBox.x + previewBox.width + 8);
+      expect(firstWorkBox.y).toBeCloseTo(previewBox.y);
     } else {
-      expect(first.x).toBeCloseTo(videoBox.x);
-      expect(first.y).toBeCloseTo(second.y);
+      expect(firstWorkBox.x).toBeCloseTo(galleryBox.x);
+      expect(firstWorkBox.y).toBeCloseTo(previewBox.y + previewBox.height + 8);
     }
   }
   await showreel.click();
@@ -38,38 +37,26 @@ test('the first work starts beside the showreel on desktop and below it on mobil
   await expect.poll(() => player.evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0);
 });
 
-test('gallery distributes works across columns from left to right', async ({ page }) => {
-  await page.goto('./');
-  const titlesByColumn = await page.locator('.gallery > .column').evaluateAll((columns) =>
-    columns.map((column) => Array.from(
-      column.querySelectorAll('[data-work]'),
-      (link) => link.getAttribute('aria-label'),
-    )),
-  );
-  expect(titlesByColumn).toEqual([
-    ['FRESH BREEZER', 'CRESTA', 'IN VERSE'],
-    ['HANDS', 'CLOTHS', 'META VERSE'],
-    ['iPhone Disintegration', 'RANDOM', 'REDS'],
-  ]);
-});
-
-test('Fresh Breezer loads and plays its preview only when visible', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 70 });
+test('Fresh Breezer loads and plays its preview only on hover', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('./');
   const card = page.getByRole('link', { name: 'FRESH BREEZER' });
   const video = card.locator('video');
 
   await expect(video).not.toHaveAttribute('src');
-  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.keyboard.press('Tab');
+  await card.focus();
+  await expect(video).not.toHaveAttribute('src');
+
+  await card.hover();
   await expect(video).toHaveAttribute('src', /\/fresh-breezer-preview(?:\.[\w-]+)?\.mp4$/);
   await expect(video).toHaveJSProperty('muted', true);
   await expect(video).toHaveJSProperty('loop', true);
   await expect(video).toHaveJSProperty('playsInline', true);
   await expect.poll(() => video.evaluate((element) => element.currentTime)).toBeGreaterThan(0);
   await expect(video).toHaveAttribute('data-playing', '');
-  await expect(card).not.toBeFocused();
 
-  await page.setViewportSize({ width: 1280, height: 70 });
+  await page.mouse.move(0, 0);
   await expect(video).toHaveJSProperty('paused', true);
   await expect(video).not.toHaveAttribute('data-playing');
 });
@@ -78,31 +65,9 @@ test('Fresh Breezer shows its cover with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   const card = page.getByRole('link', { name: 'FRESH BREEZER' });
+  await card.hover();
   await expect(card.locator('img')).toBeVisible();
   await expect(card.locator('video')).not.toHaveAttribute('src');
-});
-
-test('cover aspect ratios hold as the column widths change', async ({ page }) => {
-  await page.goto('./');
-  const ratios = await page.locator('[data-work]').evaluateAll((tiles) =>
-    tiles.map((tile) => getComputedStyle(tile).aspectRatio),
-  );
-  expect(ratios).toHaveLength(10);
-  for (const width of [1280, 390]) {
-    await page.setViewportSize({ width, height: 900 });
-    const boxes = await page.locator('[data-work] img').evaluateAll((covers) =>
-      covers.map((cover) => {
-        const { width, height } = cover.getBoundingClientRect();
-        return { width, height };
-      }),
-    );
-    expect(boxes).toHaveLength(ratios.length);
-    for (const [index, box] of boxes.entries()) {
-      const [ratioWidth, ratioHeight] = ratios[index].split('/').map(Number);
-      if (index > 0) expect(Math.abs(box.width - boxes[1].width)).toBeLessThan(1);
-      expect(box.width / box.height).toBeCloseTo(ratioWidth / ratioHeight);
-    }
-  }
 });
 
 test('titles are revealed on hover and focus', async ({ page }) => {

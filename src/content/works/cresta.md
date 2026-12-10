@@ -1,7 +1,6 @@
 ---
 title: CRESTA
 releaseDate: "2025-06-04"
-aspectRatio: "4 / 5"
 cover: ../../assets/works/cresta/01.jpg
 instagram: https://www.instagram.com/p/DKffCpdt5nA/?img_index=1
 media:

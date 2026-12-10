@@ -17,7 +17,7 @@ const works = defineCollection({
       title: z.string().min(1),
       releaseDate: z.iso.date(),
       pin: z.boolean().default(false),
-      aspectRatio: z.string().regex(/^[1-9][0-9]*\s*\/\s*[1-9][0-9]*$/, 'Use a positive width / height ratio, such as "4 / 5".'),
+      columnSpan: z.number().int().min(1).max(3).optional(),
       mediaWidth: z.number().gt(0).lt(100).optional(),
       cover: image(),
       previewVideo: videoSource.optional(),
