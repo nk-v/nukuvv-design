@@ -1,5 +1,5 @@
 ---
-title: Showreel
+title: Showreel 2026
 releaseDate: "2026-12-10"
 pin: true
 mediaWidth: 66.67
