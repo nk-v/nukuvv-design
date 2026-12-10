@@ -1,6 +1,7 @@
 import { statSync } from 'node:fs';
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
 const videoSource = z.string()
   .regex(/^[a-zA-Z0-9_-]+\/videos\/[a-zA-Z0-9_.-]+\.(?:mp4|webm)$/, 'Use a WebM or MP4 path such as fresh-breezer/videos/preview.mp4.')
@@ -28,7 +29,7 @@ const works = defineCollection({
           ]),
         )
         .min(1),
-      instagram: z.string().url().optional(),
+      instagram: z.url().optional(),
       year: z.number().int().optional(),
       description: z.string().optional(),
     }),

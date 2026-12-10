@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "check": "astro check",
     "preview": "astro preview",
     "test:e2e": "playwright test",
     "test:build-validation": "node --test scripts/build-validation.test.mjs"
@@ -14,5 +15,10 @@
     "@astrojs/mdx": "^8.1.0",
     "@playwright/test": "^1.65.1",
     "astro": "^7.4.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.20.8",
+    "typescript": "^6.0.3"
   }
 }

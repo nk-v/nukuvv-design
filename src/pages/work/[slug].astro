@@ -1,5 +1,6 @@
 ---
-import { Image, getImage, type ImageMetadata } from "astro:assets";
+import type { ImageMetadata, InferGetStaticPropsType } from "astro";
+import { Image, getImage } from "astro:assets";
 import UnderlinedLink from "../../components/UnderlinedLink.astro";
 import Base from "../../layouts/Base.astro";
 import { getOrderedWorks, getWorkVideoUrl, withBase } from "../../lib/works";
@@ -12,6 +13,7 @@ export async function getStaticPaths() {
   }));
 }
 
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { work, prev, next } = Astro.props;
 const { title, year, description, instagram, mediaWidth = 50 } = work.data;
 const og = await getImage({
