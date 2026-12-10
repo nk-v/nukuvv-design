@@ -12,15 +12,15 @@ Name each Markdown file after its project using a URL slug such as `fresh-breeze
 
 ## Instagram media
 
-The site hosts images from the original posts, including both carousels in order, and the full Fresh Breezer video. Two video posts still need an owner export.
+The site hosts images and videos from the original posts. One video post listed below still needs an owner export.
 
 | Work | Instagram post | Imported |
 | --- | --- | --- |
 | Fresh Breezer | `CzRC3hPNU53` | Gallery preview and full video |
-| Hands | `DT71tvkgnZv` | Three images |
+| Hands | `DT71tvkgnZv` | Gallery preview, full video, and three images |
 | Shell | `CyX6H4Jt4Q4` | One image |
 | Cresta | `DKffCpdt5nA` | Two images |
-| iPhone Disintegration | `DM_Bt3rt_W3` | Cover; video needed |
+| iPhone Disintegration | `DM_Bt3rt_W3` | Cover, gallery preview, and full video |
 | 06 | `Cztuu-QNIA2` | Cover; video needed |
 | 07 | `Cx2Ja_XNNnB` | One image |
 

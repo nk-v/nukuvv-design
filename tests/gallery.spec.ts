@@ -37,29 +37,42 @@ test('the Showreel preview spans two columns where space permits', async ({ page
   await expect.poll(() => player.evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0);
 });
 
-test('Fresh Breezer loads and plays its preview only on hover', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto('./');
-  const card = page.getByRole('link', { name: 'FRESH BREEZER' });
-  const video = card.locator('video');
+for (const [title, filename] of [
+  ['FRESH BREEZER', 'fresh-breezer-preview'],
+  ['iPhone Disintegration', 'iphone-dis-preview'],
+  ['HANDS', 'hands-preview'],
+]) {
+  test(`${title} loads its preview on hover and restarts without pausing`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('./');
+    const card = page.getByRole('link', { name: title });
+    const video = card.locator('video');
 
-  await expect(video).not.toHaveAttribute('src');
-  await page.keyboard.press('Tab');
-  await card.focus();
-  await expect(video).not.toHaveAttribute('src');
+    await expect(video).not.toHaveAttribute('src');
+    await page.keyboard.press('Tab');
+    await card.focus();
+    await expect(video).not.toHaveAttribute('src');
 
-  await card.hover();
-  await expect(video).toHaveAttribute('src', /\/fresh-breezer-preview(?:\.[\w-]+)?\.mp4$/);
-  await expect(video).toHaveJSProperty('muted', true);
-  await expect(video).toHaveJSProperty('loop', true);
-  await expect(video).toHaveJSProperty('playsInline', true);
-  await expect.poll(() => video.evaluate((element) => element.currentTime)).toBeGreaterThan(0);
-  await expect(video).toHaveAttribute('data-playing', '');
+    await card.hover();
+    await expect(video).toHaveAttribute('src', new RegExp(`/${filename}\\.[^/]+\\.mp4$`));
+    await expect(video).toHaveJSProperty('muted', true);
+    await expect(video).toHaveJSProperty('loop', true);
+    await expect(video).toHaveJSProperty('playsInline', true);
+    await expect.poll(() => video.evaluate((element) => element.currentTime)).toBeGreaterThan(0);
+    await expect(video).toHaveAttribute('data-playing', '');
 
-  await page.mouse.move(0, 0);
-  await expect(video).toHaveJSProperty('paused', true);
-  await expect(video).not.toHaveAttribute('data-playing');
-});
+    await video.evaluate((element) => { element.currentTime = 1.5; });
+    await page.mouse.move(0, 0);
+    await expect(video).toHaveJSProperty('paused', false);
+    expect(await video.evaluate((element) => element.currentTime)).toBeLessThan(1);
+    await expect(video).toHaveCSS('opacity', '0');
+
+    await video.evaluate((element) => { element.currentTime = 1.5; });
+    await card.hover();
+    expect(await video.evaluate((element) => element.currentTime)).toBeLessThan(1);
+    await expect(video).toHaveCSS('opacity', '1');
+  });
+}
 
 test('Fresh Breezer shows its cover with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

@@ -47,25 +47,30 @@ const { columnSpan = 1, cover, previewVideo, title } = work.data;
     const source = preview.dataset.previewSrc;
     if (!card || !source) continue;
 
-    function stopPreview() {
-      preview.pause();
-      preview.removeAttribute("data-playing");
+    function restartPreview() {
+      if (preview.hasAttribute("src")) preview.currentTime = 0;
     }
 
     card.addEventListener("pointerenter", (event) => {
       if (event.pointerType === "touch" || !hoverPreview.matches) return;
+      restartPreview();
       if (!preview.hasAttribute("src")) preview.src = source;
       void preview.play().catch(() => {
         // Keep showing the cover if playback is interrupted or unavailable.
       });
     });
-    card.addEventListener("pointerleave", stopPreview);
-    card.addEventListener("pointercancel", stopPreview);
-    hoverPreview.addEventListener("change", stopPreview);
+    card.addEventListener("pointerleave", restartPreview);
+    card.addEventListener("pointercancel", restartPreview);
+    hoverPreview.addEventListener("change", () => {
+      if (hoverPreview.matches || !preview.hasAttribute("src")) return;
+      preview.removeAttribute("data-playing");
+      preview.removeAttribute("src");
+      preview.load();
+    });
     preview.addEventListener("playing", () => {
       if (!preview.paused) preview.setAttribute("data-playing", "");
     });
-    preview.addEventListener("error", stopPreview);
+    preview.addEventListener("error", () => preview.removeAttribute("data-playing"));
   }
 </script>
 

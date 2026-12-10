@@ -3,6 +3,7 @@ title: HANDS
 releaseDate: "2026-01-08"
 mediaWidth: 60
 cover: ../../assets/works/hands/01.jpg
+previewVideo: hands/videos/hands-preview.mp4
 instagram: https://www.instagram.com/p/DT71tvkgnZv/?img_index=1
 media:
   - type: video
