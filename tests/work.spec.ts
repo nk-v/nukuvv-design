@@ -134,9 +134,12 @@ test('next/back links move between works and are absent at the ends', async ({ p
   await page.getByRole('link', { name: /back/i }).click();
   await expect(page).toHaveURL(/\/work\/cloths\/?$/);
 
-  await page.goto('work/fresh-breezer');
+  await page.goto('work/showreel');
   await expect(page.getByRole('link', { name: /back/i })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: /next/i })).toHaveCount(1);
+  await page.getByRole('link', { name: /next/i }).click();
+  await expect(page).toHaveURL(/\/work\/fresh-breezer\/?$/);
+  await page.getByRole('link', { name: /back/i }).click();
+  await expect(page).toHaveURL(/\/work\/showreel\/?$/);
   await page.goto('work/reds');
   await expect(page.getByRole('link', { name: /next/i })).toHaveCount(0);
 });

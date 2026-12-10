@@ -4,17 +4,24 @@ import Base from "../layouts/Base.astro";
 import { getOrderedWorks } from "../lib/works";
 
 const works = await getOrderedWorks();
+const showreel = works.find((work) => work.id === "showreel");
+const galleryWorks = works.filter((work) => work !== showreel);
 const columnCount = 3;
 const worksColumns = Array.from({ length: columnCount }, (_, columnIndex) =>
-  works.filter((_, workIndex) => workIndex % columnCount === columnIndex),
+  galleryWorks.filter((_, workIndex) => workIndex % columnCount === columnIndex),
 );
 ---
 
 <Base>
   <h1 class="sr-only">Gallery</h1>
-  <div class="gallery">
-    {worksColumns.map((column) => (
-      <div class="column">
+  <div class="gallery" style={{ "--gallery-columns": columnCount }}>
+    {showreel && (
+      <div class="showreel">
+        <GalleryImage work={showreel} />
+      </div>
+    )}
+    {worksColumns.map((column, index) => (
+      <div class:list={["column", { "column--first": index === 0 }]}>
         {column.map((work) => (
           <GalleryImage work={work} />
         ))}
@@ -32,14 +39,31 @@ const worksColumns = Array.from({ length: columnCount }, (_, columnIndex) =>
     clip: rect(0 0 0 0);
   }
   .gallery {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(var(--gallery-columns), minmax(0, 1fr));
     gap: 8px;
   }
+  .showreel {
+    grid-column: 1 / -1;
+  }
   .column {
+    grid-row: 2;
     display: flex;
-    flex: 1;
     flex-direction: column;
     gap: 8px;
     min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .gallery {
+      grid-template-rows: auto 1fr;
+    }
+    .showreel {
+      grid-column: 1 / 3;
+    }
+    .column--first {
+      grid-column: 3;
+      grid-row: 1 / 3;
+    }
   }
 </style>

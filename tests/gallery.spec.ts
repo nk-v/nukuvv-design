@@ -1,5 +1,43 @@
 import { test, expect } from '@playwright/test';
 
+test('the first work starts beside the showreel on desktop and below it on mobile', async ({ page }) => {
+  await page.goto('./');
+  const gallery = page.locator('.gallery');
+  const showreel = gallery.getByRole('link', { name: 'Showreel', exact: true });
+  await expect(showreel.locator('img')).toBeVisible();
+  await expect(showreel.locator('video')).toHaveCount(0);
+  const columns = gallery.locator('.column');
+  const columnLocators = await columns.all();
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const galleryBox = (await gallery.boundingBox())!;
+    const videoBox = (await showreel.boundingBox())!;
+    const [first, second, third] = await Promise.all(
+      columnLocators.map(async (column) => (await column.boundingBox())!),
+    );
+    expect(videoBox.x).toBeCloseTo(galleryBox.x);
+    expect(videoBox.y).toBeCloseTo(galleryBox.y);
+    expect(videoBox.x + videoBox.width).toBeCloseTo(third.x + third.width);
+    expect(second.y).toBeCloseTo(videoBox.y + videoBox.height + 8);
+    expect(third.y).toBeCloseTo(second.y);
+    if (width === 1280) {
+      expect(first.x).toBeCloseTo(videoBox.x + videoBox.width + 8);
+      expect(first.y).toBeCloseTo(videoBox.y);
+      expect(second.x).toBeCloseTo(videoBox.x);
+    } else {
+      expect(first.x).toBeCloseTo(videoBox.x);
+      expect(first.y).toBeCloseTo(second.y);
+    }
+  }
+  await showreel.click();
+  await expect(page).toHaveURL(/\/work\/showreel\/?$/);
+  await expect(page.getByRole('heading', { name: 'Showreel' })).toBeVisible();
+  const player = page.locator('video[data-media]');
+  await player.focus();
+  await expect(player).toHaveJSProperty('controls', true);
+  await expect.poll(() => player.evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0);
+});
+
 test('gallery distributes works across columns from left to right', async ({ page }) => {
   await page.goto('./');
   const titlesByColumn = await page.locator('.gallery > .column').evaluateAll((columns) =>
@@ -49,7 +87,7 @@ test('cover aspect ratios hold as the column widths change', async ({ page }) =>
   const ratios = await page.locator('[data-work]').evaluateAll((tiles) =>
     tiles.map((tile) => getComputedStyle(tile).aspectRatio),
   );
-  expect(ratios).toHaveLength(9);
+  expect(ratios).toHaveLength(10);
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const boxes = await page.locator('[data-work] img').evaluateAll((covers) =>
@@ -61,7 +99,7 @@ test('cover aspect ratios hold as the column widths change', async ({ page }) =>
     expect(boxes).toHaveLength(ratios.length);
     for (const [index, box] of boxes.entries()) {
       const [ratioWidth, ratioHeight] = ratios[index].split('/').map(Number);
-      expect(Math.abs(box.width - boxes[0].width)).toBeLessThan(1);
+      if (index > 0) expect(Math.abs(box.width - boxes[1].width)).toBeLessThan(1);
       expect(box.width / box.height).toBeCloseTo(ratioWidth / ratioHeight);
     }
   }
@@ -83,6 +121,7 @@ test('titles are revealed on hover and focus', async ({ page }) => {
   await expect(titleText).toHaveCSS('background-size', '0% 100%');
   await page.getByRole('link', { name: 'CV', exact: true }).focus();
   await page.keyboard.press('Tab');
+  await first.focus();
   await expect(first).toBeFocused();
   await expect(title).toHaveCSS('opacity', '1');
   await expect(titleText).toHaveCSS('background-size', '100% 100%');
