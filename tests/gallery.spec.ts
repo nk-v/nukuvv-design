@@ -41,6 +41,8 @@ for (const [title, filename] of [
   ['FRESH BREEZER', 'fresh-breezer-preview'],
   ['iPhone Disintegration', 'iphone-dis-preview'],
   ['HANDS', 'hands-preview'],
+  ['IN VERSE', 'in-verse-preview'],
+  ['META VERSE', 'meta-verse-preview'],
 ]) {
   test(`${title} loads its preview on hover and restarts without pausing`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
