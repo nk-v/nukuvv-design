@@ -90,6 +90,7 @@ const galleryStyle = isImageGallery
               />
             )}
             <video
+              class:list={{ "showreel-video": work.id === "showreel" }}
               data-media
               controls
               tabindex="0"
@@ -248,6 +249,12 @@ const galleryStyle = isImageGallery
   }
   .side-still {
     display: none;
+  }
+  @media (width < 768px) {
+    .stack .showreel-video:not(:fullscreen) {
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
   }
   @media (min-width: 768px) {
     .image-gallery {
