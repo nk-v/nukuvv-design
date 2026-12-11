@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('the Showreel preview spans two columns where space permits', async ({ page }) => {
   await page.goto('./');
   const gallery = page.locator('.grid');
-  const showreel = gallery.getByRole('link', { name: 'Showreel 2026', exact: true });
+  const showreel = gallery.getByRole('link', { name: 'Showreel 2025', exact: true });
   const firstWork = gallery.getByRole('link', { name: 'FRESH BREEZER', exact: true });
   await expect(showreel.locator('img')).toBeVisible();
   await expect(showreel.locator('video')).toHaveCount(0);
@@ -30,7 +30,7 @@ test('the Showreel preview spans two columns where space permits', async ({ page
   }
   await showreel.click();
   await expect(page).toHaveURL(/\/work\/showreel\/?$/);
-  await expect(page.getByRole('heading', { name: 'Showreel 2026' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Showreel 2025' })).toBeVisible();
   const vimeo = page.locator('.details').getByRole('link', { name: 'Watch on Vimeo' });
   await expect(vimeo).toHaveAttribute('href', 'https://vimeo.com/1056833084?share=copy');
   const player = page.locator('video[data-media]');
@@ -42,6 +42,28 @@ test('the Showreel preview spans two columns where space permits', async ({ page
   await player.focus();
   await expect(player).toHaveJSProperty('controls', true);
   await expect.poll(() => player.evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0);
+});
+
+test('IN VERSE fills the center and right columns when it reaches the last slot', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('./');
+  const gallery = page.locator('.grid');
+  const cloths = (await gallery.getByRole('link', { name: 'CLOTHS', exact: true }).boundingBox())!;
+  const inVerse = (await gallery.getByRole('link', { name: 'IN VERSE', exact: true }).boundingBox())!;
+  const random = (await gallery.getByRole('link', { name: 'RANDOM', exact: true }).boundingBox())!;
+
+  expect(inVerse.y).toBeCloseTo(cloths.y);
+  expect(inVerse.x).toBeCloseTo(cloths.x + cloths.width + 8);
+  expect(inVerse.width).toBeCloseTo(2 * cloths.width + 8, 1);
+  expect(random.x).toBeCloseTo(cloths.x);
+  expect(random.y).toBeCloseTo(cloths.y + cloths.height + 8);
+
+  for (const width of [900, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const narrowRandom = (await gallery.getByRole('link', { name: 'RANDOM', exact: true }).boundingBox())!;
+    const narrowInVerse = (await gallery.getByRole('link', { name: 'IN VERSE', exact: true }).boundingBox())!;
+    expect(narrowInVerse.y).toBeCloseTo(narrowRandom.y + narrowRandom.height + 8);
+  }
 });
 
 for (const [title, filename] of [

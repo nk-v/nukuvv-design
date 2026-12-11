@@ -5,9 +5,10 @@ import { getWorkVideoUrl, withBase } from "../lib/works";
 
 interface Props {
   work: CollectionEntry<"works">;
+  desktopOrder: number;
 }
 
-const { work } = Astro.props;
+const { work, desktopOrder } = Astro.props;
 const { columnSpan = 1, cover, previewVideo, title } = work.data;
 ---
 
@@ -16,7 +17,7 @@ const { columnSpan = 1, cover, previewVideo, title } = work.data;
   data-work
   aria-label={title}
   href={withBase(`work/${work.id}`)}
-  style={{ "--column-span": columnSpan }}
+  style={{ "--column-span": columnSpan, "--desktop-order": desktopOrder }}
 >
   <div class="image">
     <Image class="picture" src={cover} alt="" loading="lazy" />
@@ -81,6 +82,11 @@ const { columnSpan = 1, cover, previewVideo, title } = work.data;
     position: relative;
     width: 100%;
     min-height: 0;
+  }
+  @media (width > 1024px) {
+    .item {
+      order: var(--desktop-order);
+    }
   }
   .image {
     position: relative;

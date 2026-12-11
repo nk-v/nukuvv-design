@@ -4,13 +4,36 @@ import Base from "../layouts/Base.astro";
 import { getOrderedWorks } from "../lib/works";
 
 const works = await getOrderedWorks();
+const desktopColumns = 3;
+const desktopOrder: number[] = [];
+let columnsUsed = 0;
+
+for (const [index, work] of works.entries()) {
+  const span = work.data.columnSpan ?? 1;
+  desktopOrder[index] = index;
+
+  // Fill the last two slots by moving the center card to the next row.
+  if (
+    columnsUsed === desktopColumns - 1 &&
+    span === 2 &&
+    (works[index - 1]?.data.columnSpan ?? 1) === 1
+  ) {
+    desktopOrder[index - 1] = index;
+    desktopOrder[index] = index - 1;
+    columnsUsed = 1;
+    continue;
+  }
+
+  if (columnsUsed + span > desktopColumns) columnsUsed = 0;
+  columnsUsed = (columnsUsed + span) % desktopColumns;
+}
 ---
 
 <Base>
   <h1 class="sr-only">Gallery</h1>
-  <div class="grid">
-    {works.map((work) => (
-      <GalleryImage work={work} />
+  <div class="grid" style={{ "--desktop-columns": desktopColumns }}>
+    {works.map((work, index) => (
+      <GalleryImage work={work} desktopOrder={desktopOrder[index] ?? index} />
     ))}
   </div>
 </Base>
@@ -25,7 +48,7 @@ const works = await getOrderedWorks();
   }
   .grid {
     display: grid;
-    --gallery-columns: 3;
+    --gallery-columns: var(--desktop-columns);
     grid-template-columns: repeat(var(--gallery-columns), minmax(0, 1fr));
     grid-auto-rows: 500px;
     grid-gap: 8px;

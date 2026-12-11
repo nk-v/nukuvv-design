@@ -4,6 +4,7 @@ description: An award-winning 3D film made in 24 hours with Cinema 4D and Redshi
 releaseDate: "2022-11-06"
 cover: ../../assets/works/in-verse/preview.jpg
 previewVideo: in-verse/videos/in-verse-preview.mp4
+columnSpan: 2
 media:
   - type: video
     src: in-verse/videos/in-verse-full.mp4
