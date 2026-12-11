@@ -10,6 +10,7 @@ export default defineConfig({
   base,
   output: 'static',
   redirects: {
+    ...(base === '/' ? { '/nukuvv-design': '/' } : {}),
     '/work/work-01': `${workBase}/fresh-breezer`,
     '/work/work-02': `${workBase}/hands`,
     '/work/work-03': `${workBase}/cloths`,
