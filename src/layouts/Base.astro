@@ -20,6 +20,7 @@ const {
 const abs = (u: string) =>
   Astro.site ? new URL(u, Astro.site).href : undefined;
 const ogUrl = ogImage ? abs(ogImage) : undefined;
+const hasWorkTitle = Astro.slots.has("work-title");
 ---
 
 <!doctype html>
@@ -41,13 +42,25 @@ const ogUrl = ogImage ? abs(ogImage) : undefined;
     <link rel="icon" href={withBase("favicon.svg")} type="image/svg+xml" />
   </head>
   <body>
-    <header class="topbar">
-      <UnderlinedLink class="brand" href={withBase("/")} thickness={2}>
-        {siteName}
-      </UnderlinedLink>
+    <header class:list={["topbar", { "topbar--work": hasWorkTitle }]}>
+      <div class="topbar__identity">
+        <UnderlinedLink class="brand" href={withBase("/")} thickness={2}>
+          {siteName}
+        </UnderlinedLink>
+        {hasWorkTitle && (
+          <>
+            <span aria-hidden="true">·</span>
+            <slot name="work-title" />
+          </>
+        )}
+      </div>
       <nav>
-        <UnderlinedLink href={withBase("/")} thickness={2}>GALLERY</UnderlinedLink>
-        <UnderlinedLink href={withBase("cv")} thickness={2}>CV</UnderlinedLink>
+        <UnderlinedLink href={withBase("/")} thickness={2}>
+          GALLERY
+        </UnderlinedLink>
+        <UnderlinedLink href={withBase("cv")} thickness={2}>
+          CV
+        </UnderlinedLink>
       </nav>
     </header>
     <main>
@@ -55,6 +68,13 @@ const ogUrl = ogImage ? abs(ogImage) : undefined;
     </main>
     <script>
       const bar = document.querySelector<HTMLElement>(".topbar");
+      if (bar?.classList.contains("topbar--work")) {
+        const updateHeight = () => {
+          document.body.style.setProperty("--work-header-height", `${bar.offsetHeight}px`);
+        };
+        updateHeight();
+        new ResizeObserver(updateHeight).observe(bar);
+      }
       let last = window.scrollY;
       window.addEventListener(
         "scroll",
@@ -75,6 +95,8 @@ const ogUrl = ogImage ? abs(ogImage) : undefined;
 <style is:global>
   :root {
     --heading-size: clamp(1rem, 5vw, 1.5rem);
+    --header-padding-block: 1rem;
+    --header-content-gap: 0.5rem;
   }
   * {
     box-sizing: border-box;
@@ -101,7 +123,7 @@ const ogUrl = ogImage ? abs(ogImage) : undefined;
     font-size: var(--heading-size);
   }
   .topbar {
-    position: fixed;
+    position: sticky;
     top: 0;
     left: 0;
     right: 0;
@@ -110,12 +132,29 @@ const ogUrl = ogImage ? abs(ogImage) : undefined;
     justify-content: space-between;
     align-items: center;
     gap: 0.75rem;
-    padding: 1rem 1.5rem;
+    padding: var(--header-padding-block) 1.5rem;
     background: #fff;
+    line-height: 1.2;
     transition: transform 0.2s;
   }
   .topbar--hidden:not(:focus-within) {
     transform: translateY(-100%);
+  }
+  .topbar--work {
+    flex-wrap: wrap;
+  }
+  .topbar__identity {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5em;
+    min-width: 0;
+  }
+  .topbar__identity .brand {
+    flex-shrink: 0;
+  }
+  .topbar__identity h1 {
+    margin: 0;
+    overflow-wrap: anywhere;
   }
   .brand,
   .cv h2 {
@@ -127,7 +166,7 @@ const ogUrl = ogImage ? abs(ogImage) : undefined;
     gap: 1.5rem;
   }
   main {
-    padding: 5rem 1.5rem 2rem;
+    padding: var(--header-content-gap) 1.5rem 2rem;
   }
   @media (max-width: 420px) {
     .topbar {

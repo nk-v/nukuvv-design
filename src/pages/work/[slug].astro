@@ -3,19 +3,23 @@ import type { ImageMetadata, InferGetStaticPropsType } from "astro";
 import { Image, getImage } from "astro:assets";
 import UnderlinedLink from "../../components/UnderlinedLink.astro";
 import Base from "../../layouts/Base.astro";
-import { getOrderedWorks, getWorkVideoUrl, withBase } from "../../lib/works";
+import { getOrderedWorks, getWorkVideoUrl } from "../../lib/works";
 
 export async function getStaticPaths() {
   const works = await getOrderedWorks();
-  return works.map((work, i) => ({
+  return works.map((work) => ({
     params: { slug: work.id },
-    props: { work, prev: works[i - 1], next: works[i + 1] },
+    props: { work },
   }));
 }
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-const { work, prev, next } = Astro.props;
-const { title, year, description, instagram, mediaWidth = 50 } = work.data;
+const { work } = Astro.props;
+const { title, year, description, instagram, vimeo } = work.data;
+const links = [
+  { href: instagram, label: "View on Instagram" },
+  { href: vimeo, label: "Watch on Vimeo" },
+].filter((link): link is { href: string; label: string } => link.href !== undefined);
 const og = await getImage({
   src: work.data.cover,
   width: 1200,
@@ -33,19 +37,13 @@ const items = await Promise.all(
 ---
 
 <Base
-  pageName={title}
+  pageName={title.toUpperCase()}
   ogType="article"
   ogImage={og.src}
   description={description}
 >
-  <article
-    class="work"
-    aria-labelledby="work-title"
-    style={{
-      "--media-column": `${mediaWidth}fr`,
-      "--details-column": `${100 - mediaWidth}fr`,
-    }}
-  >
+  <h1 id="work-title" slot="work-title">{title}</h1>
+  <article class="work" aria-labelledby="work-title">
     <div class="stack">
       {items.map((m) =>
         m.type === "image" ? (
@@ -54,7 +52,7 @@ const items = await Promise.all(
             src={m.src}
             alt={m.alt ?? ""}
             widths={[800, 1200, 1600]}
-            sizes={`${mediaWidth}vw`}
+            sizes="(max-width: 420px) calc(100vw - 2rem), calc(100vw - 3rem)"
             loading="lazy"
           />
         ) : (
@@ -75,34 +73,19 @@ const items = await Promise.all(
         ),
       )}
     </div>
-    <div class="details">
-      <h1 id="work-title">{title}</h1>
-      {year && <p>{year}</p>}
-      {description && <p>{description}</p>}
-      {instagram && (
-        <p>
-          <UnderlinedLink href={instagram} rel="noopener" target="_blank">
-            View on Instagram
-          </UnderlinedLink>
-        </p>
-      )}
-    </div>
-    <nav class="pager">
-      {prev ? (
-        <UnderlinedLink rel="prev" href={withBase(`work/${prev.id}`)}>
-          ← Back
-        </UnderlinedLink>
-      ) : (
-        <span />
-      )}
-      {next ? (
-        <UnderlinedLink rel="next" href={withBase(`work/${next.id}`)}>
-          Next →
-        </UnderlinedLink>
-      ) : (
-        <span />
-      )}
-    </nav>
+    {(year || description || links.length > 0) && (
+      <div class="details">
+        {year && <p>{year}</p>}
+        {description && <p>{description}</p>}
+        {links.map(({ href, label }) => (
+          <p>
+            <UnderlinedLink href={href} rel="noopener" target="_blank">
+              {label}
+            </UnderlinedLink>
+          </p>
+        ))}
+      </div>
+    )}
   </article>
 </Base>
 
@@ -139,37 +122,40 @@ const items = await Promise.all(
 </script>
 
 <style>
+  :global(main:has(> .work)) {
+    padding-bottom: var(--header-padding-block);
+  }
   .work {
+    --work-gap: 1.5rem;
+    --lead-media-bottom-space: 1.5rem;
     display: grid;
-    grid-template-columns: minmax(0, var(--media-column)) minmax(
-        0,
-        var(--details-column)
-      );
-    gap: 1.5rem clamp(1rem, 2vw, 4rem);
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--work-gap);
+    text-align: left;
   }
   .details {
     display: grid;
     gap: 0.5rem;
     overflow-wrap: anywhere;
   }
-  .details :is(h1, p) {
+  .details p {
     margin: 0;
   }
   .stack {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    min-width: 0;
   }
   .stack :global([data-media]) {
     width: 100%;
     height: auto;
     display: block;
   }
-  .pager {
-    grid-column: 1 / -1;
-    display: flex;
-    justify-content: space-between;
+  .stack :global([data-media]:first-child) {
+    max-height: max(1px, calc(100dvh - var(--work-header-height, 5rem) - var(--header-content-gap) - var(--lead-media-bottom-space)));
+    object-fit: contain;
+  }
+  .stack video {
+    background-color: #000;
   }
 </style>

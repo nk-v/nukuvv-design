@@ -2,8 +2,8 @@
 title: Showreel 2026
 releaseDate: "2026-12-10"
 pin: true
-mediaWidth: 66.67
 columnSpan: 2
+vimeo: https://vimeo.com/1056833084?share=copy
 cover: ../../assets/works/showreel/poster.jpg
 media:
   - type: video

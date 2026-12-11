@@ -18,7 +18,6 @@ const works = defineCollection({
       releaseDate: z.iso.date(),
       pin: z.boolean().default(false),
       columnSpan: z.number().int().min(1).max(3).optional(),
-      mediaWidth: z.number().gt(0).lt(100).optional(),
       cover: image(),
       previewVideo: videoSource.optional(),
       media: z
@@ -30,6 +29,7 @@ const works = defineCollection({
         )
         .min(1),
       instagram: z.url().optional(),
+      vimeo: z.url().optional(),
       year: z.number().int().optional(),
       description: z.string().optional(),
     }),

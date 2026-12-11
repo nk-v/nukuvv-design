@@ -1,23 +1,44 @@
 import { test, expect } from '@playwright/test';
 
 test('gallery click-through opens the matching detail page', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('./');
+  const gallery = (await page.locator('.grid').boundingBox())!;
+  const galleryHeader = (await page.getByRole('banner').boundingBox())!;
   await page.getByRole('link', { name: 'HANDS' }).click();
   await expect(page).toHaveURL(/\/work\/hands\/?$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('HANDS');
+  const media = (await page.locator('[data-media]').first().boundingBox())!;
+  const workHeader = (await page.getByRole('banner').boundingBox())!;
+  expect(workHeader.height).toBeCloseTo(galleryHeader.height);
+  expect(media.y).toBeCloseTo(gallery.y);
+  expect(media.y - workHeader.y - workHeader.height)
+    .toBeCloseTo(gallery.y - galleryHeader.y - galleryHeader.height);
 });
 
-test('Hands uses a wider media column and other works use the 50% default', async ({ page }) => {
+test('work details stack at full width on desktop and mobile', async ({ page }) => {
   for (const width of [1000, 390]) {
     await page.setViewportSize({ width, height: 800 });
-    for (const work of ['fresh-breezer', 'hands', 'cloths', 'cresta', 'iphone-disintegration']) {
+    for (const work of ['fresh-breezer', 'cresta']) {
       await page.goto(`work/${work}`);
-      const media = (await page.locator('[data-media]').first().boundingBox())!;
-      const heading = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
-      expect(media.width / (media.width + heading.width)).toBeCloseTo(work === 'hands' ? 0.6 : 0.5);
-      expect(heading.x).toBeGreaterThan(media.x + media.width);
-      expect(heading.y).toBeCloseTo(media.y);
-      expect(heading.x + heading.width).toBeLessThan(width);
+      const gutter = width <= 420 ? 16 : 24;
+      const header = page.getByRole('banner');
+      const heading = header.getByRole('heading', { level: 1 });
+      const logo = (await header.getByRole('link', { name: 'NUKUVV DESIGN' }).boundingBox())!;
+      const title = (await heading.boundingBox())!;
+      const firstMedia = (await page.locator('[data-media]').first().boundingBox())!;
+      const lastMedia = (await page.locator('[data-media]').last().boundingBox())!;
+      const details = page.getByRole('link', { name: /instagram/i });
+      const link = (await details.boundingBox())!;
+
+      expect(title.y + title.height).toBeLessThan(firstMedia.y);
+      expect(firstMedia.y + firstMedia.height).toBeLessThanOrEqual(801);
+      expect(lastMedia.y + lastMedia.height).toBeLessThan(link.y);
+      expect(firstMedia.width).toBeCloseTo(width - 2 * gutter);
+      expect(firstMedia.x).toBeCloseTo(gutter);
+      expect(title.x).toBeGreaterThan(logo.x + logo.width);
+      expect(link.x).toBeCloseTo(firstMedia.x);
+      await expect(details).toHaveCSS('text-align', 'left');
     }
   }
 });
@@ -34,7 +55,9 @@ test('Fresh Breezer uses the full video as its detail media', async ({ page }) =
 
   const player = (await video.boundingBox())!;
   expect(player.width).toBeGreaterThan(350);
-  expect(player.width / player.height).toBeCloseTo(720 / 1280);
+  expect(600 - player.y - player.height).toBeCloseTo(24, 0);
+  await expect(video).toHaveCSS('object-fit', 'contain');
+  await expect(video).toHaveCSS('background-color', 'rgb(0, 0, 0)');
 });
 
 test('full videos are the first media item on their detail pages', async ({ page }) => {
@@ -53,7 +76,7 @@ test('full videos are the first media item on their detail pages', async ({ page
   }
 });
 
-test('media fills the left column in listed order and the video plays inline', async ({ page }) => {
+test('media fills the work column in listed order and the video plays inline', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 800 });
   await page.goto('work/hands');
   const media = page.locator('[data-media]');
@@ -97,7 +120,7 @@ test('video controls appear on hover and videos pause when off-screen', async ({
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
 });
 
-test('the carousels show all of their self-hosted images in order', async ({ page }) => {
+test('the media stacks show all of their self-hosted images in order', async ({ page }) => {
   for (const [work, count] of [['hands', 3], ['cresta', 2], ['cloths', 10], ['random', 9], ['reds', 4]] as const) {
     await page.goto(`work/${work}`);
     const images = page.locator('img[data-media]');
@@ -125,23 +148,6 @@ test('works with Instagram URLs link back to the original post', async ({ page }
     await page.goto(`work/${slug}`);
     await expect(page.getByRole('link', { name: /instagram/i })).toHaveAttribute('href', `https://www.instagram.com/p/${id}/${suffix}`);
   }
-});
-
-test('next/back links move between works and are absent at the ends', async ({ page }) => {
-  await page.goto('work/cloths');
-  await page.getByRole('link', { name: /next/i }).click();
-  await expect(page).toHaveURL(/\/work\/random\/?$/);
-  await page.getByRole('link', { name: /back/i }).click();
-  await expect(page).toHaveURL(/\/work\/cloths\/?$/);
-
-  await page.goto('work/showreel');
-  await expect(page.getByRole('link', { name: /back/i })).toHaveCount(0);
-  await page.getByRole('link', { name: /next/i }).click();
-  await expect(page).toHaveURL(/\/work\/fresh-breezer\/?$/);
-  await page.getByRole('link', { name: /back/i }).click();
-  await expect(page).toHaveURL(/\/work\/showreel\/?$/);
-  await page.goto('work/reds');
-  await expect(page.getByRole('link', { name: /next/i })).toHaveCount(0);
 });
 
 test('open graph tags are present per work', async ({ page }) => {

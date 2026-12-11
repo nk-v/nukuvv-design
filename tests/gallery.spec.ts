@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('the Showreel preview spans two columns where space permits', async ({ page }) => {
   await page.goto('./');
   const gallery = page.locator('.grid');
-  const showreel = gallery.getByRole('link', { name: 'Showreel', exact: true });
+  const showreel = gallery.getByRole('link', { name: 'Showreel 2026', exact: true });
   const firstWork = gallery.getByRole('link', { name: 'FRESH BREEZER', exact: true });
   await expect(showreel.locator('img')).toBeVisible();
   await expect(showreel.locator('video')).toHaveCount(0);
@@ -30,8 +30,15 @@ test('the Showreel preview spans two columns where space permits', async ({ page
   }
   await showreel.click();
   await expect(page).toHaveURL(/\/work\/showreel\/?$/);
-  await expect(page.getByRole('heading', { name: 'Showreel' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Showreel 2026' })).toBeVisible();
+  const vimeo = page.locator('.details').getByRole('link', { name: 'Watch on Vimeo' });
+  await expect(vimeo).toHaveAttribute('href', 'https://vimeo.com/1056833084?share=copy');
   const player = page.locator('video[data-media]');
+  const linkBox = (await vimeo.boundingBox())!;
+  const playerBox = (await player.boundingBox())!;
+  expect(linkBox.y).toBeGreaterThan(playerBox.y + playerBox.height);
+  await vimeo.scrollIntoViewIfNeeded();
+  await expect(vimeo).toBeInViewport({ ratio: 1 });
   await player.focus();
   await expect(player).toHaveJSProperty('controls', true);
   await expect.poll(() => player.evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0);

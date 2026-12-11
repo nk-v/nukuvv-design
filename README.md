@@ -28,7 +28,7 @@ On instagram.com, open **More → Settings → Accounts Center** (also called **
 
 Keep each work’s covers, stills, posters, and video files together under `src/assets/works/` in a folder for that project. Put web-ready MP4 or WebM exports in the work’s `videos/` folder. Source videos can sit alongside the stills in the work folder for future editing. In frontmatter, use paths relative to the Markdown file for images and paths such as `fresh-breezer/videos/fresh-breezer-preview.mp4` for videos. Set `previewVideo` for the gallery loop and list detail-page images and videos under `media` in Instagram carousel order. Keep the original Instagram URL.
 
-Work detail pages stack media on the left and show details on the right. Set `mediaWidth: 60` in a work’s frontmatter to give its media 60% of the available column width. Use a number between 0 and 100, exclusive. The default is 40, and the details take the remaining width.
+Work detail pages show the title beside the site name in the header, with a single full-width media column and project details below.
 
 Set `columnSpan: 2` in a work’s frontmatter to make its gallery preview span two columns. The default is one column, and the span adjusts to the number of columns available at each viewport width.
 
