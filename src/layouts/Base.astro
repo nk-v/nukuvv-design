@@ -123,13 +123,14 @@ const hasWorkTitle = Astro.slots.has("work-title");
     font-size: var(--heading-size);
   }
   .topbar {
-    font-size: clamp(1.125rem, 5.7vw, 2.25rem);
+    font-size: clamp(1rem, 5vw, 2.25rem);
     position: sticky;
     top: 0;
     left: 0;
     right: 0;
     z-index: 1;
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: baseline;
     gap: 0.75rem;
@@ -140,9 +141,6 @@ const hasWorkTitle = Astro.slots.has("work-title");
   }
   .topbar--hidden:not(:focus-within) {
     transform: translateY(-100%);
-  }
-  .topbar--work {
-    flex-wrap: wrap;
   }
   .topbar__identity {
     display: flex;

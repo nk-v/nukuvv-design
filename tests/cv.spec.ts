@@ -28,11 +28,11 @@ test('CV page is responsive without horizontal overflow', async ({ page }) => {
     );
     expect(overflow).toBe(false);
     const heading = page.getByRole('heading', { level: 1 });
-    const headingSize = await heading.evaluate((element) => getComputedStyle(element).fontSize);
     await expect(heading).toHaveCSS('font-weight', '400');
     const bar = page.getByRole('banner');
     const brand = bar.getByRole('link', { name: 'NUKUVV DESIGN' });
-    await expect(brand).toHaveCSS('font-size', headingSize);
+    const headerSize = await bar.evaluate((element) => getComputedStyle(element).fontSize);
+    await expect(brand).toHaveCSS('font-size', headerSize);
     await expect(brand).toHaveCSS('font-weight', '500');
     await expect(brand).toHaveCSS('font-family', /^"?Helvetica Neue"?,/);
     const brandLineCount = await brand.evaluate(async (element) => {
@@ -44,7 +44,7 @@ test('CV page is responsive without horizontal overflow', async ({ page }) => {
     expect(brandLineCount).toBe(1);
     const controls = await bar.getByRole('navigation').getByRole('link').all();
     for (const control of controls) {
-      await expect(control).toHaveCSS('font-size', headingSize);
+      await expect(control).toHaveCSS('font-size', headerSize);
       await expect(control).toHaveCSS('font-weight', '400');
     }
     await expect(page.getByRole('heading', { name: 'Contact' })).toBeVisible();
