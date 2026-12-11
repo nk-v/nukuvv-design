@@ -1,5 +1,6 @@
 ---
 title: IN VERSE
+description: An award-winning 3D film made in 24 hours with Cinema 4D and Redshift, shown on screens in Japan.
 releaseDate: "2022-11-06"
 cover: ../../assets/works/in-verse/preview.jpg
 previewVideo: in-verse/videos/in-verse-preview.mp4
@@ -9,8 +10,6 @@ media:
     poster: ../../assets/works/in-verse/preview.jpg
 ---
 
-A [jetlagweekly](https://www.instagram.com/jetlagweekly/) competition winner. Curator: [NEO Shibuya](https://www.instagram.com/neoshibuyatv/)
+I made _In Verse_ in 24 hours using Cinema 4D and Redshift for a [jetlagweekly](https://www.instagram.com/jetlagweekly/) competition curated by [NEO Shibuya](https://www.instagram.com/neoshibuyatv/).
 
-Made with 24 hours with Cinema 4D and Redshift
-
-[The work was showed in Japan on the screens as the winner](https://www.instagram.com/neoshibuyatv/reel/Clv-iJltl7x/)
+The piece won the competition and [was shown on screens in Japan](https://www.instagram.com/neoshibuyatv/reel/Clv-iJltl7x/).

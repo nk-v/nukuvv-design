@@ -24,7 +24,12 @@ const works = defineCollection({
         .array(
           z.discriminatedUnion('type', [
             z.object({ type: z.literal('image'), src: image(), alt: z.string().optional() }),
-            z.object({ type: z.literal('video'), src: videoSource, poster: image().optional() }),
+            z.object({
+              type: z.literal('video'),
+              src: videoSource,
+              poster: image().optional(),
+              sideStills: z.object({ left: image(), right: image() }).optional(),
+            }),
           ]),
         )
         .min(1),

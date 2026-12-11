@@ -1,5 +1,6 @@
 ---
 title: iPhone Disintegration
+description: A 3D iPhone disintegration study using rigid body dynamics (RBD) in Houdini.
 releaseDate: "2025-08-05"
 cover: ../../assets/works/iphone-disintegration/preview.jpg
 previewVideo: iphone-disintegration/videos/iphone-dis-preview.mp4
@@ -13,11 +14,8 @@ media:
     alt: A dark phone with curved green lines on its display
 ---
 
-_iPhone Disintegration_. Some RBD Simulation practice in Houdini.
+_iPhone Disintegration_ is a Houdini simulation study. I used rigid body dynamics (RBD) to break a phone apart in 3D.
 
-Original flow was created by [@marterium](https://www.instagram.com/marterium/).
-Made for the event by [@rozhabrev](https://www.instagram.com/rozhabrev). Thanks to them for inspiration.
+The original setup was created by [@marterium](https://www.instagram.com/marterium/). I made this version for an event by [@rozhabrev](https://www.instagram.com/rozhabrev). Thanks to both for the inspiration, and to [@egorhenglix](https://www.instagram.com/egorhenglix/) for the help.
 
-Also thanks to [@egorhenglix](https://www.instagram.com/egorhenglix/) for help
-
-Stay tuned for more sims
+Stay tuned for more sims.

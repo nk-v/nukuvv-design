@@ -1,5 +1,6 @@
 ---
 title: Showreel 2025
+description: A 2025 showreel featuring 3D motion design, animation, product visuals, and simulations made with Houdini, Cinema 4D, and Blender.
 releaseDate: "2026-12-10"
 pin: true
 columnSpan: 2
@@ -11,6 +12,6 @@ media:
     poster: ../../assets/works/showreel/poster.jpg
 ---
 
-It’s not always easy to stop and look back at what has already been done. In my first showreel I am highlighting my top 3D projects: motion design, animations, product visuals, and simulations.
+It’s easy to move on to the next project without looking back. For my first showreel, I brought together some of my favorite 3D motion design, animation, product visuals, and simulation work.
 
-The software that was used here is different: Houdini, Cinema 4D, Blender, Octane, Redshift, Karma XPU
+Across the projects, I used Houdini, Cinema 4D, and Blender, with Octane, Redshift, and Karma XPU for rendering.

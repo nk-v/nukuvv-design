@@ -1,5 +1,6 @@
 ---
 title: FRESH BREEZER
+description: An award-winning 3D film for a fictional respirator collection, made in Houdini with Vellum cloth simulation and rendered in Karma XPU.
 releaseDate: "2023-11-05"
 pin: true
 cover: ../../assets/works/fresh-breezer/preview.jpg
@@ -9,14 +10,15 @@ media:
   - type: video
     src: fresh-breezer/videos/fresh-breezer-full.mp4
     poster: ../../assets/works/fresh-breezer/preview.jpg
+    sideStills:
+      left: ../../assets/works/fresh-breezer/dark-profile-sharp.webp
+      right: ../../assets/works/fresh-breezer/chrome-detail-sharp.webp
 ---
 
-PROSTOR gallery competition winner
+_Fresh Breezer_ won the PROSTOR gallery competition. It’s a 3D film for FOFM (form over functionality madness), a fictional respirator collection with refined shapes, natural materials, and a complete lack of functionality.
 
-Refined design, modern shape, natural materials and a complete lack of correct functionality. All of this in the new collection of FOFM (form over functionality madness) respirators
+Made in Houdini and rendered with Karma XPU. I used Vellum for the cloth simulation and DAZ for the character.
 
-The project was made fully with Houdini and rendered with Karma XPU. Cloth simulation is vellum. Character created with DAZ
+Big thanks to curator [@neondazer](https://www.instagram.com/neondazer/) and organizers [@fmtjetlag](https://www.instagram.com/fmtjetlag/) for the inspiration and the chance to take part.
 
-Biggest thanks to the curator [@neondazer](https://www.instagram.com/neondazer/) and organizers [@fmtjetlag](https://www.instagram.com/fmtjetlag/) for inspiration and opportunity to participate
-
-Music: The Doom Party by [@noisecream](https://www.instagram.com/noisecream/)
+Music is _The Doom Party_ by [@noisecream](https://www.instagram.com/noisecream/).

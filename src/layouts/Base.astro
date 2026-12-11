@@ -37,6 +37,7 @@ const hasWorkTitle = Astro.slots.has("work-title");
         content={new URL(Astro.url.pathname, Astro.site).href}
       />
     )}
+    {description && <meta name="description" content={description} />}
     {description && <meta property="og:description" content={description} />}
     {ogUrl && <meta property="og:image" content={ogUrl} />}
     <link rel="icon" href={withBase("favicon.svg")} type="image/svg+xml" />

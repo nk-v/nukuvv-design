@@ -1,5 +1,6 @@
 ---
 title: RANDOM
+description: Nine experimental 3D renders featuring surreal character portraits, translucent materials, sculptural forms, and mechanical details.
 releaseDate: "2023-10-01"
 cover: ../../assets/works/random/01.jpg
 media:
@@ -31,3 +32,5 @@ media:
     src: ../../assets/works/random/09.jpg
     alt: A split portrait revealing a gold mechanical face
 ---
+
+_Random_ brings together nine 3D experiments, from an armored figure holding an orb to a portrait that opens up to reveal gold machinery. I played with the line between organic and mechanical forms, using translucent surfaces, tangled metal, and small details like an orange butterfly.

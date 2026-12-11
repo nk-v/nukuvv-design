@@ -1,5 +1,6 @@
 ---
 title: CLOTHS
+description: 3D fashion and character studies featuring glossy armor, pinstripe tailoring, quilted outerwear, and sculptural masks and headpieces.
 releaseDate: "2023-10-14"
 cover: ../../assets/works/cloth/01.jpg
 instagram: https://www.instagram.com/p/CyX6H4Jt4Q4/
@@ -35,3 +36,5 @@ media:
     src: ../../assets/works/cloth/10.jpg
     alt: Portrait of a figure in a glossy black pointed mask
 ---
+
+_Cloths_ series of 3D fashion and character studies. Played with silhouette and texture across glossy black armor, pinstripe suit on skull figure, and quilted white jacket with a sculptural hood. The close-ups pick out details in the masks and headpieces and the wider views show how each outfit comes together.

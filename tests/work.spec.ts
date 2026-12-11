@@ -26,7 +26,7 @@ test('work details stack at full width on desktop and mobile', async ({ page }) 
       const heading = header.getByRole('heading', { level: 1 });
       const logo = (await header.getByRole('link', { name: 'NUKUVV DESIGN' }).boundingBox())!;
       const title = (await heading.boundingBox())!;
-      const firstMedia = (await page.locator('[data-media]').first().boundingBox())!;
+      const firstMedia = (await page.locator('.stack > :first-child').boundingBox())!;
       const lastMedia = (await page.locator('[data-media]').last().boundingBox())!;
       const details = page.getByRole('link', { name: /instagram/i });
       const link = (await details.boundingBox())!;
@@ -54,10 +54,31 @@ test('Fresh Breezer uses the full video as its detail media', async ({ page }) =
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0)).toBe(true);
 
   const player = (await video.boundingBox())!;
-  expect(player.width).toBeGreaterThan(350);
+  expect(player.width / player.height).toBeCloseTo(2 / 3);
   expect(600 - player.y - player.height).toBeCloseTo(24, 0);
-  await expect(video).toHaveCSS('object-fit', 'contain');
+  await expect(video).toHaveCSS('object-fit', 'cover');
   await expect(video).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+
+  const stills = page.locator('.side-still');
+  await expect(stills).toHaveCount(2);
+  const [left, right] = await Promise.all([0, 1].map(async (index) => {
+    const still = stills.nth(index);
+    await expect.poll(() => still.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    return (await still.boundingBox())!;
+  }));
+  expect(left.height).toBeCloseTo(player.height);
+  expect(right.height).toBeCloseTo(player.height);
+  expect(left.width).toBeCloseTo(right.width);
+  const leftGap = player.x - (left.x + left.width);
+  const rightGap = right.x - (player.x + player.width);
+  expect(leftGap).toBeGreaterThan(0);
+  expect(rightGap).toBeCloseTo(leftGap);
+
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(stills.first()).toBeHidden();
+  await expect(stills.last()).toBeHidden();
+  await expect(video).toBeVisible();
+  await expect(video).toHaveCSS('object-fit', 'contain');
 });
 
 test('full videos are the first media item on their detail pages', async ({ page }) => {
