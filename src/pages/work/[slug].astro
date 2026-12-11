@@ -68,6 +68,7 @@ const items = await Promise.all(
               <Image
                 class="side-still"
                 src={m.sideStills.left}
+                quality={94}
                 alt=""
                 loading="lazy"
               />
@@ -81,6 +82,16 @@ const items = await Promise.all(
               poster={m.posterUrl}
               width={m.poster?.width}
               height={m.poster?.height}
+              style={
+                m.sideStills && m.poster
+                  ? {
+                      "--video-aspect-ratio": Math.max(
+                        2 / 3,
+                        m.poster.width / m.poster.height,
+                      ),
+                    }
+                  : undefined
+              }
               muted
               loop
               playsinline
@@ -90,6 +101,7 @@ const items = await Promise.all(
               <Image
                 class="side-still right"
                 src={m.sideStills.right}
+                quality={94}
                 alt=""
                 loading="lazy"
               />
@@ -183,7 +195,7 @@ const items = await Promise.all(
     max-width: 768px;
     color: #000;
     font-family: Inter, Helvetica, Arial, sans-serif;
-    font-size: 1.125rem;
+    font-size: 1.25rem;
     text-transform: none;
   }
   .description :global(a) {
@@ -224,7 +236,7 @@ const items = await Promise.all(
   @media (min-width: 768px) {
     .with-stills {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      grid-template-columns: auto minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr);
       column-gap: var(--media-gap);
       height: min(75dvh, 80vw);
@@ -235,17 +247,26 @@ const items = await Promise.all(
     .stack .with-stills video:not(:fullscreen) {
       width: auto;
       height: 100%;
-      aspect-ratio: 2 / 3;
+      aspect-ratio: var(--video-aspect-ratio, 2 / 3);
+      object-fit: cover;
     }
     .with-stills .side-still {
-      display: block;
       width: 100%;
       height: 100%;
       min-height: 0;
       object-fit: cover;
     }
     .with-stills .right {
+      display: block;
       object-position: 43% center;
+    }
+  }
+  @media (width > 1024px) {
+    .with-stills {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+    .with-stills .side-still {
+      display: block;
     }
   }
 </style>

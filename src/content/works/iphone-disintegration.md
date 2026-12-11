@@ -9,9 +9,9 @@ media:
   - type: video
     src: iphone-disintegration/videos/iphone-dis-full.mp4
     poster: ../../assets/works/iphone-disintegration/preview.jpg
-  - type: image
-    src: ../../assets/works/iphone-disintegration/preview.jpg
-    alt: A dark phone with curved green lines on its display
+    sideStills:
+      left: ../../assets/works/iphone-disintegration/breakup-wide-sharp.webp
+      right: ../../assets/works/iphone-disintegration/fragment-detail-sharp.webp
 ---
 
 _iPhone Disintegration_ is a Houdini simulation study. I used rigid body dynamics (RBD) to break a phone apart in 3D.

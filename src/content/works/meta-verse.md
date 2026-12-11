@@ -9,6 +9,9 @@ media:
   - type: video
     src: meta-verse/videos/meta-verse-full.mp4
     poster: ../../assets/works/meta-verse/preview.jpg
+    sideStills:
+      left: ../../assets/works/meta-verse/portrait-front.webp
+      right: ../../assets/works/meta-verse/portrait-turned.webp
 ---
 
 _Meta Verse_ imagines a metaverse loading screen as a 3D character wearing an Ethereum necklace.

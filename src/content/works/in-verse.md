@@ -10,6 +10,6 @@ media:
     poster: ../../assets/works/in-verse/preview.jpg
 ---
 
-I made _In Verse_ in 24 hours using Cinema 4D and Redshift for a [jetlagweekly](https://www.instagram.com/jetlagweekly/) competition curated by [NEO Shibuya](https://www.instagram.com/neoshibuyatv/).
+Made _In Verse_ in 24 hours using Cinema 4D and Redshift for a [jetlagweekly](https://www.instagram.com/jetlagweekly/) competition curated by [NEO Shibuya](https://www.instagram.com/neoshibuyatv/).
 
 The piece won the competition and [was shown on screens in Japan](https://www.instagram.com/neoshibuyatv/reel/Clv-iJltl7x/).

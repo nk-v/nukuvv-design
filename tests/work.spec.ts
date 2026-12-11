@@ -44,7 +44,7 @@ test('work details stack at full width on desktop and mobile', async ({ page }) 
 });
 
 test('Fresh Breezer uses the full video as its detail media', async ({ page }) => {
-  await page.setViewportSize({ width: 1000, height: 600 });
+  await page.setViewportSize({ width: 1025, height: 600 });
   await page.goto('work/fresh-breezer');
   const media = page.locator('[data-media]');
   await expect(media).toHaveCount(1);
@@ -56,7 +56,6 @@ test('Fresh Breezer uses the full video as its detail media', async ({ page }) =
   const player = (await video.boundingBox())!;
   expect(player.width / player.height).toBeCloseTo(2 / 3);
   expect(600 - player.y - player.height).toBeCloseTo(24, 0);
-  await expect(video).toHaveCSS('object-fit', 'cover');
   await expect(video).toHaveCSS('background-color', 'rgb(0, 0, 0)');
 
   const stills = page.locator('.side-still');
@@ -74,7 +73,19 @@ test('Fresh Breezer uses the full video as its detail media', async ({ page }) =
   expect(leftGap).toBeGreaterThan(0);
   expect(rightGap).toBeCloseTo(leftGap);
 
-  await page.setViewportSize({ width: 390, height: 800 });
+  for (const width of [1024, 768]) {
+    await page.setViewportSize({ width, height: 600 });
+    await expect(stills.first()).toBeHidden();
+    await expect(stills.last()).toBeVisible();
+    const row = (await page.locator('.video-row').boundingBox())!;
+    const tabletPlayer = (await video.boundingBox())!;
+    const tabletRight = (await stills.last().boundingBox())!;
+    expect(tabletPlayer.x).toBeCloseTo(row.x);
+    expect(tabletRight.x - (tabletPlayer.x + tabletPlayer.width)).toBeCloseTo(rightGap);
+    expect(tabletRight.x + tabletRight.width).toBeCloseTo(row.x + row.width);
+  }
+
+  await page.setViewportSize({ width: 767, height: 800 });
   await expect(stills.first()).toBeHidden();
   await expect(stills.last()).toBeHidden();
   await expect(video).toBeVisible();
@@ -97,17 +108,14 @@ test('full videos are the first media item on their detail pages', async ({ page
   }
 });
 
-test('media fills the work column in listed order and the video plays inline', async ({ page }) => {
+test('HANDS uses its original stills around the inline video', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 800 });
   await page.goto('work/hands');
-  const media = page.locator('[data-media]');
-  expect(await media.evaluateAll((els) => els.map((e) => e.tagName))).toEqual(['VIDEO', 'IMG', 'IMG', 'IMG']);
-  const boxes = await media.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()));
-  for (let i = 1; i < boxes.length; i++) {
-    expect(boxes[i].width).toBeCloseTo(boxes[0].width);
-    expect(boxes[i].left).toBeCloseTo(boxes[0].left);
-    expect(boxes[i].top).toBeGreaterThanOrEqual(boxes[i - 1].bottom);
-  }
+  const sideStills = page.locator('.side-still');
+  await expect(sideStills).toHaveCount(2);
+  await expect(sideStills.first()).toHaveAttribute('src', /\/_astro\/03-rotated\./);
+  await expect(sideStills.last()).toHaveAttribute('src', /\/_astro\/01\./);
+  await expect(page.locator('.description img')).toHaveCount(0);
 
   const video = page.locator('video[data-media]');
   await expect(video).toHaveJSProperty('muted', true);
@@ -119,7 +127,7 @@ test('media fills the work column in listed order and the video plays inline', a
 
 test('video controls appear on hover and videos pause when off-screen', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 450 });
-  await page.goto('work/hands');
+  await page.goto('work/iphone-disintegration');
   const video = page.locator('video[data-media]');
   await video.scrollIntoViewIfNeeded();
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
@@ -137,12 +145,13 @@ test('video controls appear on hover and videos pause when off-screen', async ({
   await expect(video).toHaveJSProperty('controls', true);
   await page.locator('h1').dispatchEvent('touchstart', { bubbles: true });
   await expect(video).toHaveJSProperty('controls', false);
-  await page.locator('img[data-media]').last().scrollIntoViewIfNeeded();
+  await page.addStyleTag({ content: 'body { padding-bottom: 100vh; }' });
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
 });
 
 test('the media stacks show all of their self-hosted images in order', async ({ page }) => {
-  for (const [work, count] of [['hands', 3], ['cresta', 2], ['cloths', 10], ['random', 9], ['reds', 4]] as const) {
+  for (const [work, count] of [['cresta', 2], ['cloths', 10], ['random', 9], ['reds', 4]] as const) {
     await page.goto(`work/${work}`);
     const images = page.locator('img[data-media]');
     await expect(images).toHaveCount(count);

@@ -9,15 +9,9 @@ media:
   - type: video
     src: hands/videos/hands-full.mp4
     poster: ../../assets/works/hands/video-poster.jpg
-  - type: image
-    src: ../../assets/works/hands/01.jpg
-    alt: Metallic figures interlocked with green highlights
-  - type: image
-    src: ../../assets/works/hands/02.jpg
-    alt: Close-up of interlocking metallic forms
-  - type: image
-    src: ../../assets/works/hands/03.jpg
-    alt: Metallic figures arranged around a central opening
+    sideStills:
+      left: ../../assets/works/hands/03-rotated.webp
+      right: ../../assets/works/hands/01.jpg
 ---
 
 Made _Horrific Hands_ in Houdini, with interlocking metallic forms and flashes of green. I’d had the idea in my head for months, and Houdini gave me a way to pull it off.
