@@ -17,6 +17,7 @@ export async function getStaticPaths() {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { work } = Astro.props;
 const { title, year, description, instagram, vimeo } = work.data;
+const isShowreel = work.id === "showreel";
 const content = work.body?.trim() ? await render(work) : undefined;
 const Content = content?.Content;
 const links = [
@@ -79,7 +80,19 @@ const galleryStyle = isImageGallery
             loading="lazy"
           />
         ) : (
-          <div class:list={["video-row", { "with-stills": m.sideStills }]}>
+          <div
+            class:list={["video-row", { "with-stills": m.sideStills }]}
+            style={
+              m.sideStills && m.poster
+                ? {
+                    "--video-aspect-ratio": Math.max(
+                      2 / 3,
+                      m.poster.width / m.poster.height,
+                    ),
+                  }
+                : undefined
+            }
+          >
             {m.sideStills && (
               <Image
                 class:list={["side-still", { "dragon-close-up": work.id === "dragon-vfx" }]}
@@ -90,8 +103,9 @@ const galleryStyle = isImageGallery
               />
             )}
             <video
-              class:list={{ "showreel-video": work.id === "showreel" }}
               data-media
+              data-autoplay-preview={!isShowreel ? "" : undefined}
+              data-showreel={isShowreel ? "" : undefined}
               controls
               tabindex="0"
               aria-label={title}
@@ -99,18 +113,8 @@ const galleryStyle = isImageGallery
               poster={m.posterUrl}
               width={m.poster?.width}
               height={m.poster?.height}
-              style={
-                m.sideStills && m.poster
-                  ? {
-                      "--video-aspect-ratio": Math.max(
-                        2 / 3,
-                        m.poster.width / m.poster.height,
-                      ),
-                    }
-                  : undefined
-              }
-              muted
-              loop
+              muted={!isShowreel}
+              loop={!isShowreel}
               playsinline
               preload="none"
             />
@@ -138,8 +142,8 @@ const galleryStyle = isImageGallery
           description && <p class="description-summary">{description}</p>
         )}
         {links.map(({ href, label }) => (
-          <p>
-            <UnderlinedLink href={href} rel="noopener" target="_blank">
+          <p class="external-link">
+            <UnderlinedLink href={href} rel="noopener" target="_blank" persistent>
               {label}
             </UnderlinedLink>
           </p>
@@ -150,8 +154,17 @@ const galleryStyle = isImageGallery
 </Base>
 
 <script>
+  const showreel = document.querySelector<HTMLVideoElement>("video[data-showreel]");
+  if (showreel) {
+    void showreel.play().catch((error) => {
+      if (error.name !== "NotAllowedError") return;
+      showreel.muted = true;
+      void showreel.play().catch(() => {});
+    });
+  }
+
   const videos =
-    document.querySelectorAll<HTMLVideoElement>("video[data-media]");
+    document.querySelectorAll<HTMLVideoElement>("video[data-autoplay-preview]");
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       const v = e.target as HTMLVideoElement;
@@ -196,18 +209,22 @@ const galleryStyle = isImageGallery
     text-align: left;
   }
   .details {
+    --description-font-size: 1.125rem;
     display: grid;
     gap: 0.5rem;
     overflow-wrap: anywhere;
   }
   .details:has(.description) {
+    --description-font-size: 1.375rem;
     padding-block-end: 5rem;
   }
   .details :global(p) {
     margin: 0;
   }
-  .description-summary {
-    font-size: 1.125rem;
+  .description,
+  .description-summary,
+  .external-link {
+    font-size: var(--description-font-size);
   }
   .description {
     display: grid;
@@ -215,7 +232,6 @@ const galleryStyle = isImageGallery
     max-width: 768px;
     color: #000;
     font-family: Inter, Helvetica, Arial, sans-serif;
-    font-size: 1.375rem;
     text-transform: none;
   }
   .description :global(a) {
@@ -253,12 +269,6 @@ const galleryStyle = isImageGallery
   .side-still {
     display: none;
   }
-  @media (width < 768px) {
-    .stack .showreel-video:not(:fullscreen) {
-      aspect-ratio: 16 / 10;
-      object-fit: cover;
-    }
-  }
   @media (min-width: 768px) {
     .image-gallery {
       --media-gap: 0.25rem;
@@ -279,17 +289,20 @@ const galleryStyle = isImageGallery
       object-fit: contain;
     }
     .with-stills {
+      --video-row-height: min(75dvh, 80vw);
+      --video-width: calc(var(--video-row-height) * var(--video-aspect-ratio, 2 / 3));
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-columns: var(--video-width) minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr);
       column-gap: var(--media-gap);
-      height: min(75dvh, 80vw);
+      height: var(--video-row-height);
     }
     .with-stills:first-child {
-      height: min(var(--lead-media-height), 80vw);
+      --video-row-height: min(var(--lead-media-height), 80vw);
     }
     .stack .with-stills video:not(:fullscreen) {
-      width: auto;
+      width: 100%;
+      min-width: 0;
       height: 100%;
       aspect-ratio: var(--video-aspect-ratio, 2 / 3);
       object-fit: cover;
@@ -329,7 +342,7 @@ const galleryStyle = isImageGallery
   }
   @media (width > 1024px) {
     .with-stills {
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) var(--video-width) minmax(0, 1fr);
     }
     .with-stills .side-still {
       display: block;

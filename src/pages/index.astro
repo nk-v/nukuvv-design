@@ -60,9 +60,16 @@ for (const [index, work] of works.entries()) {
     }
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 599px) {
     .grid {
       --gallery-columns: 1;
+    }
+  }
+
+  @media (max-width: 1024px), (hover: none), (pointer: coarse) {
+    .grid {
+      grid-auto-rows: auto;
+      row-gap: 1rem;
     }
   }
 </style>

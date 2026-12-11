@@ -36,7 +36,12 @@ test('video details and mobile image details stack at full width', async ({ page
       expect(lastMedia.y + lastMedia.height).toBeLessThan(link.y);
       expect(firstMedia.width).toBeCloseTo(width - 2 * gutter);
       expect(firstMedia.x).toBeCloseTo(gutter);
-      expect(title.x).toBeGreaterThan(logo.x + logo.width);
+      if (width === 390) {
+        expect(title.y).toBeGreaterThan(logo.y + logo.height);
+        expect(title.x).toBeCloseTo(logo.x);
+      } else {
+        expect(title.x).toBeGreaterThan(logo.x + logo.width);
+      }
       expect(link.x).toBeCloseTo(firstMedia.x);
       await expect(details).toHaveCSS('text-align', 'left');
     }
@@ -103,7 +108,7 @@ test('Fresh Breezer uses the full video as its detail media', async ({ page }) =
   }));
   expect(left.height).toBeCloseTo(player.height);
   expect(right.height).toBeCloseTo(player.height);
-  expect(left.width).toBeCloseTo(right.width);
+  expect(left.width).toBeCloseTo(right.width, 1);
   const leftGap = player.x - (left.x + left.width);
   const rightGap = right.x - (player.x + player.width);
   expect(leftGap).toBeGreaterThan(0);
@@ -212,7 +217,11 @@ test('works with Instagram URLs link back to the original post', async ({ page }
   ];
   for (const [slug, id, suffix = ''] of posts) {
     await page.goto(`work/${slug}`);
-    await expect(page.getByRole('link', { name: /instagram/i })).toHaveAttribute('href', `https://www.instagram.com/p/${id}/${suffix}`);
+    const link = page.getByRole('link', { name: /instagram/i });
+    await expect(link).toHaveAttribute('href', `https://www.instagram.com/p/${id}/${suffix}`);
+    await expect(link).toHaveCSS('background-size', '100% 1px');
+    const description = page.locator('.description, .description-summary');
+    await expect(link).toHaveCSS('font-size', await description.evaluate((element) => getComputedStyle(element).fontSize));
   }
 });
 

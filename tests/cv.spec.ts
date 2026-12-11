@@ -101,8 +101,14 @@ test('CV links remain underlined and navigate on touch', async ({ browser, baseU
 });
 
 test('CV Gmail address is a single animated mail link', async ({ page }) => {
-  await page.goto('./cv');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  const navigation = page.getByRole('navigation');
+  await expect(navigation.getByRole('link', { name: 'Contact' })).toHaveCount(0);
+  await navigation.getByRole('link', { name: 'CV', exact: true }).click();
   const link = page.locator('a[href="mailto:nukuvv.contact@gmail.com"]');
+  await expect(link).toBeInViewport();
+  await expect(link).toHaveCSS('text-transform', 'uppercase');
   await expect(link).toHaveCount(1);
   await expect(link).toHaveAccessibleName('nukuvv.contact@gmail.com');
   await expect(link).toHaveCSS('background-size', '100% 1px');

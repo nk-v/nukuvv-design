@@ -11,28 +11,38 @@ import { withBase } from '../lib/works';
   </article>
 </Base>
 
-<script>
-  const canAnimate = matchMedia(
-    '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)',
-  );
-
-  for (const link of document.querySelectorAll<HTMLAnchorElement>('.cv a:not(.pdf)')) {
-    link.addEventListener('pointerenter', (event) => {
-      if (event.pointerType === 'mouse' && canAnimate.matches) {
-        link.classList.add('redraw-underline');
-      }
-    });
-
-    const clearAnimation = () => link.classList.remove('redraw-underline');
-    link.addEventListener('animationend', clearAnimation);
-    link.addEventListener('animationcancel', clearAnimation);
-  }
-</script>
-
 <style is:global>
-  .cv { max-width: 40rem; overflow-wrap: anywhere; }
-  .cv h1 { margin: 0 0 1rem; }
-  .cv h2 { font-size: 1rem; border-top: 1px solid #000; padding-top: 0.75rem; margin: 2.5rem 0 1rem; }
+  @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap");
+
+  .cv {
+    max-width: 50rem;
+    overflow-wrap: anywhere;
+    font-family: Inter, Helvetica, Arial, sans-serif;
+    font-size: clamp(1.125rem, 1rem + 0.35vw, 1.25rem);
+    text-transform: none;
+    line-height: 1.45;
+  }
+  .cv :is(h1, .pdf, #contact + ul a) {
+    font-family: Helvetica, Arial, sans-serif;
+  }
+  .cv :is(h1, h2, .pdf, #contact + ul a) { text-transform: uppercase; }
+  .cv h1 { font-size: clamp(1.625rem, 1.25rem + 1vw, 2.25rem); margin: 0 0 1rem; }
+  .cv h2 { font-size: 1.125rem; border-top: 1px solid #000; padding-top: 0.75rem; margin: 2.5rem 0 1rem; }
+  .cv #contact { margin-top: 1.5rem; scroll-margin-top: 9rem; }
+  .cv #skills { margin-bottom: 0.625rem; }
+  .cv .skills {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.375rem 1.25rem;
+    margin: 0;
+  }
+  .cv .skills dt { font-weight: 700; }
+  .cv .skills dd { margin: 0; }
+  .cv .skills + h2 { margin-top: 1.5rem; }
+  @media (max-width: 480px) {
+    .cv .skills { grid-template-columns: minmax(0, 1fr); gap: 0.125rem; }
+    .cv .skills dt:not(:first-child) { margin-top: 0.375rem; }
+  }
   .cv ul { list-style: none; padding: 0; margin: 0; }
   .cv li { margin-bottom: 0.5rem; }
   .cv .pdf { display: inline-block; border: 1px solid #000; padding: 0.5rem 1rem; }

@@ -8,7 +8,7 @@ test('the Showreel preview spans two columns where space permits', async ({ page
   await expect(showreel.locator('img')).toBeVisible();
   await expect(showreel.locator('video')).toHaveCount(0);
 
-  for (const [width, columns] of [[1280, 3], [900, 2], [390, 1]]) {
+  for (const [width, columns] of [[1280, 3], [1024, 2], [768, 2], [390, 1]]) {
     await page.setViewportSize({ width, height: 900 });
     const galleryBox = (await gallery.boundingBox())!;
     const previewBox = (await showreel.locator('img').boundingBox())!;
@@ -25,7 +25,14 @@ test('the Showreel preview spans two columns where space permits', async ({ page
       expect(firstWorkBox.y).toBeCloseTo(previewBox.y);
     } else {
       expect(firstWorkBox.x).toBeCloseTo(galleryBox.x);
-      expect(firstWorkBox.y).toBeCloseTo(previewBox.y + previewBox.height + 8);
+      const caption = (await showreel.locator('.title').boundingBox())!;
+      expect(caption.y).toBeCloseTo(previewBox.y + previewBox.height);
+      expect(firstWorkBox.y).toBeCloseTo(caption.y + caption.height + 16);
+      await expect(showreel.locator('.title')).toHaveCSS('opacity', '1');
+      if (width === 390) {
+        expect(previewBox.height).toBe(400);
+        await expect(showreel.locator('.title')).toHaveCSS('font-size', '18px');
+      }
     }
   }
   await showreel.click();
@@ -33,14 +40,17 @@ test('the Showreel preview spans two columns where space permits', async ({ page
   await expect(page.getByRole('heading', { name: 'Showreel 2025' })).toBeVisible();
   const vimeo = page.locator('.details').getByRole('link', { name: 'Watch on Vimeo' });
   await expect(vimeo).toHaveAttribute('href', 'https://vimeo.com/1056833084?share=copy');
+  await expect(vimeo).toHaveCSS('background-size', '100% 1px');
+  const description = page.locator('.description');
+  await expect(vimeo).toHaveCSS('font-size', await description.evaluate((element) => getComputedStyle(element).fontSize));
   const player = page.locator('video[data-media]');
   const linkBox = (await vimeo.boundingBox())!;
-  const playerBox = (await player.boundingBox())!;
-  expect(linkBox.y).toBeGreaterThan(playerBox.y + playerBox.height);
+  const descriptionBox = (await description.boundingBox())!;
+  expect(linkBox.y).toBeGreaterThan(descriptionBox.y + descriptionBox.height);
   await vimeo.scrollIntoViewIfNeeded();
   await expect(vimeo).toBeInViewport({ ratio: 1 });
-  await player.focus();
   await expect(player).toHaveJSProperty('controls', true);
+  await expect(player).toHaveJSProperty('volume', 1);
   await expect.poll(() => player.evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0);
 });
 
@@ -155,7 +165,7 @@ test('titles are visible on touch devices', async ({ browser }) => {
   const page = await ctx.newPage();
   await page.goto('./');
   await expect(page.locator('[data-work] .title').first()).toHaveCSS('opacity', '1');
-  await expect(page.locator('[data-work] .title-text').first()).toHaveCSS('background-size', '100% 100%');
+  await expect(page.locator('[data-work] .title').first()).toHaveCSS('position', 'static');
   await ctx.close();
 });
 

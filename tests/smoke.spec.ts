@@ -37,7 +37,7 @@ test('top bar navigates between pages and disables the current item', async ({ p
   const galleryUrl = page.url();
   const scrollY = () => page.evaluate(() => window.scrollY);
   await page.evaluate(() => window.scrollTo(0, 300));
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await expect(bar).toHaveClass(/topbar--hidden/);
   await brand.focus();
   await brand.press('Enter');
   await expect.poll(scrollY).toBe(0);
@@ -76,8 +76,11 @@ test('mobile header keeps a gap between the brand and navigation', async ({ page
     await page.setViewportSize({ width, height: 800 });
     const brandBox = (await brand.boundingBox())!;
     const navBox = (await nav.boundingBox())!;
-    expect(navBox.y).toBeLessThan(brandBox.y + brandBox.height);
-    expect(navBox.x - (brandBox.x + brandBox.width)).toBeGreaterThanOrEqual(12);
+    if (navBox.y >= brandBox.y + brandBox.height) {
+      expect(navBox.y - (brandBox.y + brandBox.height)).toBeGreaterThanOrEqual(12);
+    } else {
+      expect(navBox.x - (brandBox.x + brandBox.width)).toBeGreaterThanOrEqual(12);
+    }
     expect(navBox.x + navBox.width).toBeLessThanOrEqual(width);
   }
 });
