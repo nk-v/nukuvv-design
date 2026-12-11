@@ -18,3 +18,5 @@ media:
     src: ../../assets/works/hands/03.jpg
     alt: Metallic figures arranged around a central opening
 ---
+
+Made _Horrific Hands_ in Houdini. I’d had the idea in my head for months, and Houdini gave me a way to pull it off when other tools couldn’t. Big thanks to [@sidefxhoudini](https://www.instagram.com/sidefxhoudini/) for helping me bring it to life. Made it without AI.

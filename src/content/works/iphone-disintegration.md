@@ -12,3 +12,12 @@ media:
     src: ../../assets/works/iphone-disintegration/preview.jpg
     alt: A dark phone with curved green lines on its display
 ---
+
+_iPhone Disintegration_. Some RBD Simulation practice in Houdini.
+
+Original flow was created by [@marterium](https://www.instagram.com/marterium/).
+Made for the event by [@rozhabrev](https://www.instagram.com/rozhabrev). Thanks to them for inspiration.
+
+Also thanks to [@egorhenglix](https://www.instagram.com/egorhenglix/) for help
+
+Stay tuned for more sims

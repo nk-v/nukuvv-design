@@ -1,5 +1,5 @@
 ---
-title: Showreel 2026
+title: Showreel 2025
 releaseDate: "2026-12-10"
 pin: true
 columnSpan: 2
@@ -10,3 +10,7 @@ media:
     src: showreel/videos/showreel.mp4
     poster: ../../assets/works/showreel/poster.jpg
 ---
+
+It’s not always easy to stop and look back at what has already been done. In my first showreel I am highlighting my top 3D projects: motion design, animations, product visuals, and simulations.
+
+The software that was used here is different: Houdini, Cinema 4D, Blender, Octane, Redshift, Karma XPU
