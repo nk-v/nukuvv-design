@@ -2,6 +2,7 @@
 title: META VERSE
 description: A 3D character animation with an Ethereum necklace, made in Blender and rendered in Cycles for a jetlagweekly competition.
 releaseDate: "2022-09-11"
+gallerySortDate: "2022-11-06"
 cover: ../../assets/works/meta-verse/preview.jpg
 previewVideo: meta-verse/videos/meta-verse-preview.mp4
 instagram: https://www.instagram.com/p/CiXo3jHA1uH/

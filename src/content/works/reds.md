@@ -18,4 +18,4 @@ media:
     alt: A pale face surrounded by red sculptural forms
 ---
 
-_Reds_ is a series of four 3D character studies. I used red to draw the eye to different parts of each figure, from a glowing eye in dark armor to streaks across a pale skull and glossy red forms framing a face.
+_Reds_ is a series of red color 3D character studies. Used red to draw the eye to different parts of each figure, from a glowing eye in dark armor to streaks across a pale skull and glossy red forms framing a face.

@@ -15,7 +15,9 @@ media:
       right: ../../assets/works/fresh-breezer/chrome-detail-sharp.webp
 ---
 
-_Fresh Breezer_ won the PROSTOR gallery competition. It’s a 3D film for FOFM (form over functionality madness), a fictional respirator collection with refined shapes, natural materials, and a complete lack of functionality.
+PROSTOR gallery competition winner.
+
+3D film for FOFM (form over functionality madness), a fictional respirator collection with refined shapes, natural materials, and a complete lack of functionality.
 
 Made in Houdini and rendered with Karma XPU. I used Vellum for the cloth simulation and DAZ for the character.
 

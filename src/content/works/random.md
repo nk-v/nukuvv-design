@@ -33,4 +33,4 @@ media:
     alt: A split portrait revealing a gold mechanical face
 ---
 
-_Random_ brings together nine 3D experiments, from an armored figure holding an orb to a portrait that opens up to reveal gold machinery. I played with the line between organic and mechanical forms, using translucent surfaces, tangled metal, and small details like an orange butterfly.
+_Random_ brings together different 3D experiments. Playing with the line between organic and mechanical forms, using translucent surfaces, tangled metal, and small details.

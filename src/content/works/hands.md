@@ -14,6 +14,6 @@ media:
       right: ../../assets/works/hands/01.jpg
 ---
 
-Made _Horrific Hands_ in Houdini, with interlocking metallic forms and flashes of green. I’d had the idea in my head for months, and Houdini gave me a way to pull it off.
+Made _Horrific Hands_ in Houdini, with interlocking metallic forms and flashes of green. Had the idea in my head for months, and Houdini gave me a way to pull it off.
 
 Big thanks to [@sidefxhoudini](https://www.instagram.com/sidefxhoudini/) for helping me bring it to life. Made it without AI.

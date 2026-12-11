@@ -16,6 +16,7 @@ const works = defineCollection({
     z.object({
       title: z.string().min(1),
       releaseDate: z.iso.date(),
+      gallerySortDate: z.iso.date().optional(),
       pin: z.boolean().default(false),
       columnSpan: z.number().int().min(1).max(3).optional(),
       cover: image(),

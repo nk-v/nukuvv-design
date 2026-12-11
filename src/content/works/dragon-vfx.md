@@ -9,7 +9,7 @@ media:
     src: dragon-vfx/videos/dragon-vfx-full.mp4
     poster: ../../assets/works/dragon-vfx/dragon-flyby.jpg
     sideStills:
-      left: ../../assets/works/dragon-vfx/marina-bay-sands.jpg
+      left: ../../assets/works/dragon-vfx/dragon-close-up.jpg
       right: ../../assets/works/dragon-vfx/dragon-artscience-museum.jpg
 ---
 

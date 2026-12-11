@@ -15,4 +15,4 @@ media:
 
 Made for [Cresta La Cultura](https://www.instagram.com/crestalacultura/), this 3D character project features Galaxy Girl, the brand’s mascot, in a close-up portrait and a full-body render.
 
-I made the project entirely in Houdini, using particles for the effects and Karma XPU to render her skin, mint-green hair, and holographic details.
+Made the project entirely in Houdini, using particles for the effects and Karma XPU to render her skin, hair, and holographic details.

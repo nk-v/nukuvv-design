@@ -82,7 +82,7 @@ const galleryStyle = isImageGallery
           <div class:list={["video-row", { "with-stills": m.sideStills }]}>
             {m.sideStills && (
               <Image
-                class="side-still"
+                class:list={["side-still", { "dragon-close-up": work.id === "dragon-vfx" }]}
                 src={m.sideStills.left}
                 quality={94}
                 alt=""
@@ -300,6 +300,9 @@ const galleryStyle = isImageGallery
     .with-stills .right {
       display: block;
       object-position: 43% center;
+    }
+    .with-stills .dragon-close-up {
+      object-position: right top;
     }
   }
   @media (min-width: 768px) and (forced-colors: none) {

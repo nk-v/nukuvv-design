@@ -19,6 +19,8 @@ export async function getOrderedWorks() {
   const works = await getCollection('works');
   return works.sort((a, b) => {
     if (a.data.pin !== b.data.pin) return a.data.pin ? -1 : 1;
-    return b.data.releaseDate.localeCompare(a.data.releaseDate) || a.id.localeCompare(b.id);
+    const aDate = a.data.gallerySortDate ?? a.data.releaseDate;
+    const bDate = b.data.gallerySortDate ?? b.data.releaseDate;
+    return bDate.localeCompare(aDate) || a.id.localeCompare(b.id);
   });
 }

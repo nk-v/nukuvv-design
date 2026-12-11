@@ -44,25 +44,23 @@ test('the Showreel preview spans two columns where space permits', async ({ page
   await expect.poll(() => player.evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0);
 });
 
-test('IN VERSE fills the center and right columns when it reaches the last slot', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
+test('META VERSE comes before the two-column IN VERSE preview', async ({ page }) => {
   await page.goto('./');
   const gallery = page.locator('.grid');
-  const cloths = (await gallery.getByRole('link', { name: 'CLOTHS', exact: true }).boundingBox())!;
-  const inVerse = (await gallery.getByRole('link', { name: 'IN VERSE', exact: true }).boundingBox())!;
-  const random = (await gallery.getByRole('link', { name: 'RANDOM', exact: true }).boundingBox())!;
+  const metaVerse = gallery.getByRole('link', { name: 'META VERSE', exact: true });
+  const inVerse = gallery.getByRole('link', { name: 'IN VERSE', exact: true });
 
-  expect(inVerse.y).toBeCloseTo(cloths.y);
-  expect(inVerse.x).toBeCloseTo(cloths.x + cloths.width + 8);
-  expect(inVerse.width).toBeCloseTo(2 * cloths.width + 8, 1);
-  expect(random.x).toBeCloseTo(cloths.x);
-  expect(random.y).toBeCloseTo(cloths.y + cloths.height + 8);
-
-  for (const width of [900, 390]) {
+  for (const [width, columns] of [[1280, 3], [900, 2], [390, 1]]) {
     await page.setViewportSize({ width, height: 900 });
-    const narrowRandom = (await gallery.getByRole('link', { name: 'RANDOM', exact: true }).boundingBox())!;
-    const narrowInVerse = (await gallery.getByRole('link', { name: 'IN VERSE', exact: true }).boundingBox())!;
-    expect(narrowInVerse.y).toBeCloseTo(narrowRandom.y + narrowRandom.height + 8);
+    const metaBox = (await metaVerse.boundingBox())!;
+    const inBox = (await inVerse.boundingBox())!;
+    if (columns === 3) {
+      expect(inBox.y).toBeCloseTo(metaBox.y);
+      expect(inBox.x).toBeCloseTo(metaBox.x + metaBox.width + 8);
+    } else {
+      expect(inBox.y).toBeGreaterThan(metaBox.y);
+    }
+    expect(inBox.width).toBeCloseTo(columns === 1 ? metaBox.width : 2 * metaBox.width + 8, 1);
   }
 });
 

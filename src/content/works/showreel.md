@@ -12,6 +12,6 @@ media:
     poster: ../../assets/works/showreel/poster.jpg
 ---
 
-It’s easy to move on to the next project without looking back. For my first showreel, I brought together some of my favorite 3D motion design, animation, product visuals, and simulation work.
+It’s not always easy to stop and look back at what has already been done. For my first showreel, I brought together some of my favorite 3D motion design, animation, product visuals, and simulation work.
 
 Across the projects, I used Houdini, Cinema 4D, and Blender, with Octane, Redshift, and Karma XPU for rendering.

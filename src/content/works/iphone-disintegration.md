@@ -14,8 +14,6 @@ media:
       right: ../../assets/works/iphone-disintegration/fragment-detail-sharp.webp
 ---
 
-_iPhone Disintegration_ is a Houdini simulation study. I used rigid body dynamics (RBD) to break a phone apart in 3D.
+Houdini simulation study. I used rigid body dynamics (RBD) to break a phone apart in 3D.
 
-The original setup was created by [@marterium](https://www.instagram.com/marterium/). I made this version for an event by [@rozhabrev](https://www.instagram.com/rozhabrev). Thanks to both for the inspiration, and to [@egorhenglix](https://www.instagram.com/egorhenglix/) for the help.
-
-Stay tuned for more sims.
+Original setup was created by [@marterium](https://www.instagram.com/marterium/). I made this version for an event by [@rozhabrev](https://www.instagram.com/rozhabrev). Thanks to both for the inspiration, and to [@egorhenglix](https://www.instagram.com/egorhenglix/) for the help.
