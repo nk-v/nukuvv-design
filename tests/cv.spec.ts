@@ -11,6 +11,12 @@ test('CV page renders MDX sections and a PDF link', async ({ page }) => {
   const pdf = page.getByRole('link', { name: /download pdf/i });
   await expect(pdf).toBeVisible();
   await expect(pdf).toHaveAttribute('href', /\.pdf$/);
+
+  const contactLinks = page.getByRole('heading', { name: 'Contact' }).locator('+ ul');
+  await expect(contactLinks.getByRole('link', { name: 'Instagram' }))
+    .toHaveAttribute('href', 'https://www.instagram.com/nukuvv/');
+  await expect(contactLinks.getByRole('link', { name: 'Telegram' }))
+    .toHaveAttribute('href', 'https://t.me/nukuvv');
 });
 
 test('CV page is responsive without horizontal overflow', async ({ page }) => {
@@ -43,4 +49,63 @@ test('CV page is responsive without horizontal overflow', async ({ page }) => {
     }
     await expect(page.getByRole('heading', { name: 'Contact' })).toBeVisible();
   }
+});
+
+test('CV link underline retracts right and redraws from the left on hover', async ({ page }) => {
+  await page.goto('./cv');
+  const link = page.getByRole('link', { name: 'Instagram', exact: true })
+    .and(page.locator('a[href="https://www.instagram.com/fmtjetlag/"]'));
+  await expect(link).toHaveCSS('background-size', '100% 1px');
+  await link.hover();
+
+  const frames = await link.evaluate((element) => {
+    const animation = element.getAnimations()[0];
+    animation.pause();
+    return [120, 240, 360].map((time) => {
+      animation.currentTime = time;
+      const style = getComputedStyle(element);
+      return [style.backgroundPositionX, parseFloat(style.backgroundSize)];
+    });
+  });
+  const [[shrinkOrigin, shrinking], [, midpoint], [expandOrigin, expanding]] = frames;
+  expect(shrinkOrigin).toBe('100%');
+  expect(shrinking).toBeGreaterThan(0);
+  expect(shrinking).toBeLessThan(100);
+  expect(midpoint).toBe(0);
+  expect(expandOrigin).toMatch(/^0(?:%|px)$/);
+  expect(expanding).toBeGreaterThan(0);
+  expect(expanding).toBeLessThan(100);
+
+  await page.getByRole('heading', { name: 'Experience' }).hover();
+  expect(await link.evaluate((element) => {
+    const animation = element.getAnimations()[0];
+    const progress = animation.effect?.getComputedTiming().progress;
+    animation.play();
+    return progress;
+  })).toBeGreaterThan(0);
+  await expect(link).toHaveCSS('animation-name', 'none');
+  await expect(link).toHaveCSS('background-size', '100% 1px');
+});
+
+test('CV links remain underlined and navigate on touch', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, hasTouch: true, isMobile: true });
+  try {
+    await page.goto('./cv');
+    const link = page.getByRole('link', { name: 'Dragon VFX', exact: true });
+    await expect(link).toHaveCSS('background-size', '100% 1px');
+    await link.tap();
+    await expect(page).toHaveURL(/\/work\/dragon-vfx\/?$/);
+  } finally {
+    await page.close();
+  }
+});
+
+test('CV Gmail address is a single animated mail link', async ({ page }) => {
+  await page.goto('./cv');
+  const link = page.locator('a[href="mailto:nukuvv.contact@gmail.com"]');
+  await expect(link).toHaveCount(1);
+  await expect(link).toHaveAccessibleName('nukuvv.contact@gmail.com');
+  await expect(link).toHaveCSS('background-size', '100% 1px');
+  await link.hover();
+  await expect(link).toHaveCSS('animation-name', /redraw-underline/);
 });

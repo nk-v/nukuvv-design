@@ -22,12 +22,39 @@ const underlineThickness = `${thickness}px`;
   a:is(:hover, :focus-visible) {
     background-size: 100% var(--underlineThickness);
   }
+  :global(.cv) a {
+    background-size: 100% var(--underlineThickness);
+  }
   @media (prefers-reduced-motion: no-preference) {
     a {
       transition: background-size 0.24s ease-out;
     }
   }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    :global(.cv) a.redraw-underline {
+      animation: redraw-underline 0.48s ease-out;
+    }
+  }
+  @keyframes redraw-underline {
+    0% {
+      background-position: right bottom;
+      background-size: 100% var(--underlineThickness);
+    }
+    50% {
+      background-position: right bottom;
+      background-size: 0% var(--underlineThickness);
+    }
+    50.01% {
+      background-position: left bottom;
+      background-size: 0% var(--underlineThickness);
+    }
+    100% {
+      background-position: left bottom;
+      background-size: 100% var(--underlineThickness);
+    }
+  }
   @media (forced-colors: active) {
+    :global(.cv) a,
     a:is(:hover, :focus-visible) {
       text-decoration: underline;
       text-decoration-thickness: var(--underlineThickness);

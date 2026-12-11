@@ -135,7 +135,7 @@ const galleryStyle = isImageGallery
             <Content />
           </div>
         ) : (
-          description && <p>{description}</p>
+          description && <p class="description-summary">{description}</p>
         )}
         {links.map(({ href, label }) => (
           <p>
@@ -206,13 +206,16 @@ const galleryStyle = isImageGallery
   .details :global(p) {
     margin: 0;
   }
+  .description-summary {
+    font-size: 1.125rem;
+  }
   .description {
     display: grid;
     gap: 1.25rem;
     max-width: 768px;
     color: #000;
     font-family: Inter, Helvetica, Arial, sans-serif;
-    font-size: 1.25rem;
+    font-size: 1.375rem;
     text-transform: none;
   }
   .description :global(a) {
