@@ -1,4 +1,5 @@
 ---
+import "lenis/dist/lenis.css";
 import UnderlinedLink from "../components/UnderlinedLink.astro";
 import { withBase } from "../lib/works";
 
@@ -21,12 +22,31 @@ const abs = (u: string) =>
   Astro.site ? new URL(u, Astro.site).href : undefined;
 const ogUrl = ogImage ? abs(ogImage) : undefined;
 const hasWorkTitle = Astro.slots.has("work-title");
+const galleryHref = withBase("/");
+const cvHref = withBase("cv");
+const pagePath = Astro.url.pathname.replace(/\/$/, "");
+const isGallery = pagePath === galleryHref.replace(/\/$/, "");
+const isCv = pagePath === cvHref;
+const measurementId = import.meta.env.PROD
+  ? import.meta.env.PUBLIC_GA_MEASUREMENT_ID?.trim()
+  : undefined;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    {measurementId && (
+      <>
+        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`}></script>
+        <script define:vars={{ measurementId }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() { window.dataLayer.push(arguments); }
+          gtag("js", new Date());
+          gtag("config", measurementId);
+        </script>
+      </>
+    )}
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta property="og:title" content={title} />
@@ -45,9 +65,9 @@ const hasWorkTitle = Astro.slots.has("work-title");
   <body>
     <header class:list={["topbar", { "topbar--work": hasWorkTitle }]}>
       <div class="topbar__identity">
-        <UnderlinedLink class="brand" href={withBase("/")} thickness={2}>
+        <a class="brand" href={galleryHref} data-scroll-top={isGallery ? "" : undefined}>
           {siteName}
-        </UnderlinedLink>
+        </a>
         {hasWorkTitle && (
           <>
             <span aria-hidden="true">·</span>
@@ -56,10 +76,10 @@ const hasWorkTitle = Astro.slots.has("work-title");
         )}
       </div>
       <nav>
-        <UnderlinedLink href={withBase("/")} thickness={2}>
+        <UnderlinedLink href={isGallery ? undefined : galleryHref} aria-current={isGallery ? "page" : undefined} thickness={2}>
           GALLERY
         </UnderlinedLink>
-        <UnderlinedLink href={withBase("cv")} thickness={2}>
+        <UnderlinedLink href={isCv ? undefined : cvHref} aria-current={isCv ? "page" : undefined} thickness={2}>
           CV
         </UnderlinedLink>
       </nav>
@@ -68,7 +88,21 @@ const hasWorkTitle = Astro.slots.has("work-title");
       <slot />
     </main>
     <script>
+      import Lenis from "lenis";
+
+      const lenis = new Lenis({
+        autoRaf: true,
+        allowNestedScroll: true,
+        respectReducedMotion: true,
+      });
       const bar = document.querySelector<HTMLElement>(".topbar");
+      const scrollTopLink = bar?.querySelector<HTMLAnchorElement>("[data-scroll-top]");
+      scrollTopLink?.addEventListener("click", (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (event.detail > 0) scrollTopLink.blur();
+        lenis.scrollTo(0);
+      });
       if (bar?.classList.contains("topbar--work")) {
         const updateHeight = () => {
           document.body.style.setProperty("--work-header-height", `${bar.offsetHeight}px`);

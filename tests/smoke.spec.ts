@@ -1,15 +1,31 @@
 import { test, expect } from '@playwright/test';
 
-test('top bar shows brand, GALLERY and CV and they navigate', async ({ page }) => {
+test('top bar navigates between pages and disables the current item', async ({ page }) => {
   await page.goto('./');
   const bar = page.getByRole('banner');
   const brand = bar.getByRole('link', { name: 'NUKUVV DESIGN' });
   await expect(brand).toBeVisible();
+  await brand.hover();
+  await expect(brand).toHaveCSS('background-image', 'none');
+  await expect(brand).toHaveCSS('text-decoration-line', 'none');
+  await expect(brand).toHaveCSS('transition-duration', '0s');
   await expect(page).toHaveTitle('NUKUVV DESIGN');
+
+  const current = bar.getByRole('navigation').locator('[aria-current="page"]');
+  await expect(current).toHaveText('GALLERY');
+  await expect(current).toHaveCSS('background-size', '100% 2px');
+  await expect(current).toHaveCSS('pointer-events', 'none');
+  await expect(current).toHaveCSS('transition-duration', '0s');
+  await expect(bar.getByRole('link', { name: 'GALLERY' })).toHaveCount(0);
 
   await bar.getByRole('link', { name: 'CV' }).click();
   await expect(page).toHaveURL(/\/cv\/?$/);
   await expect(page).toHaveTitle('CV - NUKUVV DESIGN');
+  await expect(current).toHaveText('CV');
+  await expect(current).toHaveCSS('background-size', '100% 2px');
+  await expect(current).toHaveCSS('pointer-events', 'none');
+  await expect(current).toHaveCSS('transition-duration', '0s');
+  await expect(bar.getByRole('link', { name: 'CV' })).toHaveCount(0);
 
   await bar.getByRole('link', { name: 'GALLERY' }).click();
   await expect(page).toHaveURL(/\/$/);
@@ -17,6 +33,26 @@ test('top bar shows brand, GALLERY and CV and they navigate', async ({ page }) =
   await bar.getByRole('link', { name: 'CV' }).click();
   await brand.click();
   await expect(page).toHaveURL(/\/$/);
+
+  const galleryUrl = page.url();
+  const scrollY = () => page.evaluate(() => window.scrollY);
+  await page.evaluate(() => window.scrollTo(0, 300));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await brand.focus();
+  await brand.press('Enter');
+  await expect.poll(scrollY).toBe(0);
+  await expect(page).toHaveURL(galleryUrl);
+  await expect(brand).toBeFocused();
+
+  await page.evaluate(() => window.scrollTo(0, 300));
+  await expect.poll(scrollY).toBeGreaterThan(0);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await brand.click();
+  await expect.poll(scrollY).toBe(0);
+  await expect(page).toHaveURL(galleryUrl);
+  await page.mouse.wheel(0, 800);
+  await expect.poll(() => bar.evaluate((element) => element.getBoundingClientRect().bottom))
+    .toBeLessThanOrEqual(0);
 });
 
 test('base style is uppercase sans-serif black and white', async ({ page }) => {

@@ -10,6 +10,12 @@ Name each Markdown file after its project using a URL slug such as `fresh-breeze
 - Run `npx playwright install chromium` once, then `npm run test:e2e` and `npm run test:build-validation`.
 - Run `npm run build` for a root build. Set `BASE_PATH=/nukuvv-design SITE_URL=https://nk-v.github.io` for the default GitHub Pages build.
 
+## Google Analytics
+
+Create or open the Google Analytics 4 web data stream for the site and copy its `G-` Measurement ID. In GitHub, add it under **Settings → Secrets and variables → Actions → Variables** as `PUBLIC_GA_MEASUREMENT_ID`, then run the **Deploy** workflow on `main`. For another host, set the same variable in its production build environment.
+
+The tag is omitted when the variable is empty and during local development or GitHub pull request builds. After deployment, visit the site and check the **Realtime** report in Google Analytics for your visit. [Google Analytics setup guide](https://support.google.com/analytics/answer/14183469)
+
 ## Instagram media
 
 The site hosts images and videos from the original posts. One video post listed below still needs an owner export.

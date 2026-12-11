@@ -2,7 +2,6 @@
 import type { HTMLAttributes } from "astro/types";
 
 interface Props extends HTMLAttributes<"a"> {
-  href: string;
   thickness?: number;
 }
 
@@ -19,14 +18,18 @@ const underlineThickness = `${thickness}px`;
     background-repeat: no-repeat;
     background-size: 0% var(--underlineThickness);
   }
-  a:is(:hover, :focus-visible) {
+  a[href]:is(:hover, :focus-visible),
+  a[aria-current="page"] {
     background-size: 100% var(--underlineThickness);
+  }
+  a[aria-current="page"] {
+    pointer-events: none;
   }
   :global(.cv) a {
     background-size: 100% var(--underlineThickness);
   }
   @media (prefers-reduced-motion: no-preference) {
-    a {
+    a[href] {
       transition: background-size 0.24s ease-out;
     }
   }
@@ -55,7 +58,8 @@ const underlineThickness = `${thickness}px`;
   }
   @media (forced-colors: active) {
     :global(.cv) a,
-    a:is(:hover, :focus-visible) {
+    a[href]:is(:hover, :focus-visible),
+    a[aria-current="page"] {
       text-decoration: underline;
       text-decoration-thickness: var(--underlineThickness);
     }
