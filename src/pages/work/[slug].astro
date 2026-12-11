@@ -39,6 +39,16 @@ const items = await Promise.all(
       : m,
   ),
 );
+const isImageGallery = items.length > 1 && items.every((item) => item.type === "image");
+const galleryStyle = isImageGallery
+  ? {
+      "--gallery-gaps": items.length - 1,
+      "--gallery-aspect-ratio": items.reduce(
+        (ratio, item) => item.type === "image" ? ratio + item.src.width / item.src.height : ratio,
+        0,
+      ),
+    }
+  : undefined;
 ---
 
 <Base
@@ -51,7 +61,13 @@ const items = await Promise.all(
     {title}
   </h1>
   <article class="work" aria-labelledby="work-title">
-    <div class="stack">
+    <div
+      class:list={["stack", { "image-gallery": isImageGallery }]}
+      style={galleryStyle}
+      tabindex={isImageGallery ? 0 : undefined}
+      role={isImageGallery ? "region" : undefined}
+      aria-label={isImageGallery ? `${title} image gallery` : undefined}
+    >
       {items.map((m) =>
         m.type === "image" ? (
           <Image
@@ -234,6 +250,24 @@ const items = await Promise.all(
     display: none;
   }
   @media (min-width: 768px) {
+    .image-gallery {
+      --media-gap: 0.25rem;
+      container-type: inline-size;
+      flex-direction: row;
+      padding-block-end: 0.5rem;
+      overflow-x: auto;
+    }
+    .stack.image-gallery > :global(img[data-media]) {
+      --fill-height: calc(
+        (100cqi - var(--media-gap) * var(--gallery-gaps)) / var(--gallery-aspect-ratio)
+      );
+      flex: none;
+      width: auto;
+      max-width: 100%;
+      height: max(min(var(--lead-media-height), 75vw), var(--fill-height));
+      max-height: none;
+      object-fit: contain;
+    }
     .with-stills {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
@@ -259,6 +293,25 @@ const items = await Promise.all(
     .with-stills .right {
       display: block;
       object-position: 43% center;
+    }
+  }
+  @media (min-width: 768px) and (forced-colors: none) {
+    .image-gallery {
+      scrollbar-width: thin;
+      scrollbar-color: #000 transparent;
+    }
+    @supports selector(::-webkit-scrollbar) {
+      .image-gallery {
+        scrollbar-width: auto;
+        scrollbar-color: auto;
+      }
+      .image-gallery::-webkit-scrollbar {
+        height: 1px;
+        background: transparent;
+      }
+      .image-gallery::-webkit-scrollbar-thumb {
+        background: #000;
+      }
     }
   }
   @media (width > 1024px) {

@@ -16,10 +16,10 @@ test('gallery click-through opens the matching detail page', async ({ page }) =>
     .toBeCloseTo(gallery.y - galleryHeader.y - galleryHeader.height);
 });
 
-test('work details stack at full width on desktop and mobile', async ({ page }) => {
+test('video details and mobile image details stack at full width', async ({ page }) => {
   for (const width of [1000, 390]) {
     await page.setViewportSize({ width, height: 800 });
-    for (const work of ['fresh-breezer', 'cresta']) {
+    for (const work of width === 390 ? ['fresh-breezer', 'cresta'] : ['fresh-breezer']) {
       await page.goto(`work/${work}`);
       const gutter = width <= 420 ? 16 : 24;
       const header = page.getByRole('banner');
@@ -39,6 +39,42 @@ test('work details stack at full width on desktop and mobile', async ({ page }) 
       expect(title.x).toBeGreaterThan(logo.x + logo.width);
       expect(link.x).toBeCloseTo(firstMedia.x);
       await expect(details).toHaveCSS('text-align', 'left');
+    }
+  }
+});
+
+test('image galleries scroll horizontally on desktop and tablet and stack on mobile', async ({ page }) => {
+  for (const width of [1280, 768, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const work of ['cloths', 'random', 'reds', 'cresta']) {
+      await page.goto(`work/${work}`);
+      const gallery = page.getByRole('region', { name: /image gallery/ });
+      const images = gallery.locator('img[data-media]');
+      const first = (await images.first().boundingBox())!;
+      const second = (await images.nth(1).boundingBox())!;
+
+      if (width >= 768) {
+        expect(second.y).toBeCloseTo(first.y);
+        expect(second.x - first.x - first.width).toBeCloseTo(4);
+        if (work !== 'cresta' || width === 768) {
+          await gallery.focus();
+          await page.keyboard.press('ArrowRight');
+          await expect.poll(() => gallery.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+        } else {
+          const row = (await gallery.boundingBox())!;
+          expect(first.x).toBeCloseTo(row.x);
+          expect(second.x + second.width).toBeCloseTo(row.x + row.width, 0);
+          expect(first.width / first.height).toBeCloseTo(4 / 5);
+          expect(second.width / second.height).toBeCloseTo(4 / 5);
+          await expect(gallery).toHaveJSProperty('scrollWidth', row.width);
+        }
+      } else {
+        expect(second.x).toBeCloseTo(first.x);
+        expect(second.y).toBeGreaterThan(first.y + first.height);
+        expect(await gallery.evaluate((element) => element.scrollWidth)).toBe(
+          await gallery.evaluate((element) => element.clientWidth),
+        );
+      }
     }
   }
 });
