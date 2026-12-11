@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { stripVTControlCharacters } from 'node:util';
 
 const source = `---
 title: Invalid work fixture
@@ -46,7 +47,7 @@ for (const { field, content, message } of invalidWorks) {
         const result = spawnSync('npx', ['astro', 'build', '--outDir', out], { encoding: 'utf8' });
         assert.ifError(result.error);
         assert.equal(result.status, 1);
-        const output = `${result.stdout}${result.stderr}`;
+        const output = stripVTControlCharacters(`${result.stdout}${result.stderr}`);
         assert.match(output, /zz-invalid/);
         assert.match(output, message);
       } finally {
