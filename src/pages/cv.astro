@@ -12,20 +12,14 @@ import { withBase } from '../lib/works';
 </Base>
 
 <style is:global>
-  @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap");
-
   .cv {
     max-width: 50rem;
     overflow-wrap: anywhere;
-    font-family: Inter, Helvetica, Arial, sans-serif;
     font-size: clamp(1.125rem, 1rem + 0.35vw, 1.25rem);
     text-transform: none;
     line-height: 1.45;
   }
-  .cv :is(h1, .pdf, #contact + ul a) {
-    font-family: Helvetica, Arial, sans-serif;
-  }
-  .cv :is(h2, strong, .pdf, #contact + ul a) { text-transform: uppercase; }
+  .cv :is(h2, .pdf, #contact + ul a) { text-transform: uppercase; }
   .cv h1 { font-size: clamp(1.625rem, 1.25rem + 1vw, 2.25rem); margin: 0 0 1rem; }
   .cv h2 {
     font-size: 1.375rem;
@@ -33,12 +27,15 @@ import { withBase } from '../lib/works';
   }
   .cv .cv-role { margin: 1em 0; }
   .cv h2:not(.cv-role) {
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     border-top: 1px solid #000;
     padding-top: 0.75rem;
     margin: 2.5rem 0 1rem;
   }
-  .cv li > strong { font-weight: 600; }
+  .cv :is(li > strong, .skills dt) {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
   .cv #contact { margin-top: 1.5rem; scroll-margin-top: 9rem; }
   .cv #skills { margin-bottom: 0.625rem; }
   .cv .skills {
@@ -47,7 +44,6 @@ import { withBase } from '../lib/works';
     gap: 0.375rem 1.25rem;
     margin: 0;
   }
-  .cv .skills dt { font-weight: 600; text-transform: uppercase; }
   .cv .skills dd { margin: 0; }
   .cv .skills + h2 { margin-top: 1.5rem; }
   @media (max-width: 480px) {

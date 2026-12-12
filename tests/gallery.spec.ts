@@ -33,9 +33,7 @@ test('the Showreel preview spans two columns where space permits', async ({ page
       expect(caption.y).toBeCloseTo(previewBox.y + previewBox.height);
       expect(firstWorkBox.y).toBeCloseTo(caption.y + caption.height + 16);
       await expect(showreel.locator('.title')).toHaveCSS('opacity', '1');
-      if (width === 390) {
-        await expect(showreel.locator('.title')).toHaveCSS('font-size', '18px');
-      }
+      await expect(showreel.locator('.title')).toHaveCSS('font-size', width <= 599 ? '20px' : '18px');
     }
   }
   await showreel.click();

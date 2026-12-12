@@ -43,15 +43,12 @@ const underlineThickness = `${thickness}px`;
   a[aria-current="page"] {
     background-size: 100% var(--underlineThickness);
   }
-  a[aria-current="page"] {
-    pointer-events: none;
-  }
   :global(.cv) a,
   a.persistent-underline {
     background-size: 100% var(--underlineThickness);
   }
   @media (prefers-reduced-motion: no-preference) {
-    a[href] {
+    a[href]:not([aria-current="page"]) {
       transition: background-size 0.24s ease-out;
     }
   }

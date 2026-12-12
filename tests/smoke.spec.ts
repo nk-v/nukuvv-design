@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('top bar navigates between pages and disables the current item', async ({ page }) => {
+test('top bar navigates between pages and underlines the current link', async ({ page }) => {
   await page.goto('./');
   const bar = page.getByRole('banner');
   const brand = bar.getByRole('link', { name: 'NUKUVV DESIGN' });
@@ -11,21 +11,15 @@ test('top bar navigates between pages and disables the current item', async ({ p
   await expect(brand).toHaveCSS('transition-duration', '0s');
   await expect(page).toHaveTitle('NUKUVV DESIGN');
 
-  const current = bar.getByRole('navigation').locator('[aria-current="page"]');
+  const current = bar.getByRole('link').and(bar.locator('nav [aria-current="page"]'));
   await expect(current).toHaveText('GALLERY');
   await expect(current).toHaveCSS('background-size', '100% 2px');
-  await expect(current).toHaveCSS('pointer-events', 'none');
-  await expect(current).toHaveCSS('transition-duration', '0s');
-  await expect(bar.getByRole('link', { name: 'GALLERY' })).toHaveCount(0);
 
   await bar.getByRole('link', { name: 'CV' }).click();
   await expect(page).toHaveURL(/\/cv\/?$/);
   await expect(page).toHaveTitle('CV - NUKUVV DESIGN');
   await expect(current).toHaveText('CV');
   await expect(current).toHaveCSS('background-size', '100% 2px');
-  await expect(current).toHaveCSS('pointer-events', 'none');
-  await expect(current).toHaveCSS('transition-duration', '0s');
-  await expect(bar.getByRole('link', { name: 'CV' })).toHaveCount(0);
 
   await bar.getByRole('link', { name: 'GALLERY' }).click();
   await expect(page).toHaveURL(/\/$/);
@@ -54,6 +48,40 @@ test('top bar navigates between pages and disables the current item', async ({ p
   await expect.poll(() => bar.evaluate((element) => element.getBoundingClientRect().bottom))
     .toBeLessThanOrEqual(0);
 });
+
+for (const path of ['./', './cv']) {
+  test(`the current header link scrolls to the top (${path})`, async ({ page }) => {
+    await page.goto(path);
+    const url = page.url();
+    const bar = page.getByRole('banner');
+    const current = bar.getByRole('link').and(bar.locator('nav [aria-current="page"]'));
+    const scrollY = () => page.evaluate(() => window.scrollY);
+    await page.evaluate(() => {
+      document.body.style.minHeight = '5000px';
+      window.scrollTo(0, 300);
+    });
+    await expect(bar).toHaveClass(/topbar--hidden/);
+    await page.evaluate(() => window.scrollTo(0, 200));
+    await expect(bar).not.toHaveClass(/topbar--hidden/);
+    await expect.poll(scrollY).toBe(200);
+
+    await current.click();
+    await expect.poll(scrollY).toBe(0);
+    await expect(page).toHaveURL(url);
+    await expect(page.locator('body')).toHaveCSS('min-height', '5000px');
+    await expect(current).toHaveCSS('background-size', '100% 2px');
+    await expect(current).toHaveCSS('transition-duration', '0s');
+    await expect(current).toHaveCSS('animation-name', 'none');
+
+    await page.evaluate(() => window.scrollTo(0, 300));
+    await expect(bar).toHaveClass(/topbar--hidden/);
+    await current.focus();
+    await current.press('Enter');
+    await expect.poll(scrollY).toBe(0);
+    await expect(page).toHaveURL(url);
+    await expect(current).toBeFocused();
+  });
+}
 
 test('base style is uppercase sans-serif black and white', async ({ page }) => {
   await page.goto('./');

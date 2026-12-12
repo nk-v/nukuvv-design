@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test';
 test('CV page renders MDX sections and a PDF link', async ({ page }) => {
   await page.goto('./cv');
   const cv = page.locator('.cv');
+  await expect(cv).toHaveCSS('font-family', 'Helvetica, Arial, sans-serif');
   const title = cv.getByRole('heading', { level: 1 });
   await expect(title).toHaveText('Nikita Vidmanov');
   await expect(title).toHaveCSS('text-transform', 'none');
@@ -13,7 +14,7 @@ test('CV page renders MDX sections and a PDF link', async ({ page }) => {
   for (const name of ['Experience', 'Awards & Screenings', 'Education', 'Skills', 'Contact']) {
     const heading = page.getByRole('heading', { level: 2, name });
     await expect(heading).toBeVisible();
-    await expect(heading).toHaveCSS('font-family', /^"?Helvetica Neue"?,/);
+    await expect(heading).toHaveCSS('font-family', 'Helvetica, Arial, sans-serif');
     await expect(heading).toHaveCSS('font-weight', '700');
     await expect(heading).toHaveCSS('text-transform', 'uppercase');
     await expect(heading).toHaveCSS('font-size', '22px');
@@ -21,12 +22,14 @@ test('CV page renders MDX sections and a PDF link', async ({ page }) => {
   const entryLabels = cv.locator('li > strong');
   await expect(entryLabels).toHaveCount(6);
   for (const label of await entryLabels.all()) {
-    await expect(label).toHaveCSS('font-weight', '600');
+    await expect(label).toHaveCSS('font-family', /^"?Helvetica Neue"?,/);
+    await expect(label).toHaveCSS('font-weight', '500');
     await expect(label).toHaveCSS('text-transform', 'uppercase');
   }
   for (const name of ['Disciplines', 'Software', 'Renderers']) {
     const label = cv.locator('.skills dt').filter({ hasText: name });
-    await expect(label).toHaveCSS('font-weight', '600');
+    await expect(label).toHaveCSS('font-family', /^"?Helvetica Neue"?,/);
+    await expect(label).toHaveCSS('font-weight', '500');
     await expect(label).toHaveCSS('text-transform', 'uppercase');
   }
   const pdf = page.getByRole('link', { name: /download pdf/i });
@@ -34,8 +37,10 @@ test('CV page renders MDX sections and a PDF link', async ({ page }) => {
   await expect(pdf).toHaveAttribute('href', /\.pdf$/);
 
   const contactLinks = page.getByRole('heading', { name: 'Contact' }).locator('+ ul');
-  await expect(contactLinks.getByRole('link', { name: 'Instagram' }))
-    .toHaveAttribute('href', 'https://www.instagram.com/nukuvv/');
+  const instagram = contactLinks.getByRole('link', { name: 'Instagram' });
+  await expect(instagram).toHaveAttribute('href', 'https://www.instagram.com/nukuvv/');
+  await expect(instagram.locator('p')).toHaveCount(0);
+  await expect(instagram).toHaveCSS('background-size', '100% 1px');
   await expect(contactLinks.getByRole('link', { name: 'Telegram' }))
     .toHaveAttribute('href', 'https://t.me/nukuvv');
 });
