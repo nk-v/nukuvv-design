@@ -3,7 +3,7 @@ import { chromium, test, expect } from '@playwright/test';
 test('gallery click-through opens the matching detail page', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('./');
-  const gallery = (await page.locator('.grid').boundingBox())!;
+  const galleryIntro = (await page.locator('.gallery-intro').boundingBox())!;
   const galleryHeader = (await page.getByRole('banner').boundingBox())!;
   await page.getByRole('link', { name: 'HANDS' }).click();
   await expect(page).toHaveURL(/\/work\/hands\/?$/);
@@ -13,9 +13,9 @@ test('gallery click-through opens the matching detail page', async ({ page }) =>
   const media = (await leadMedia.boundingBox())!;
   const workHeader = (await page.getByRole('banner').boundingBox())!;
   expect(workHeader.height).toBeCloseTo(galleryHeader.height);
-  expect(media.y).toBeCloseTo(gallery.y);
+  expect(media.y).toBeCloseTo(galleryIntro.y);
   expect(media.y - workHeader.y - workHeader.height)
-    .toBeCloseTo(gallery.y - galleryHeader.y - galleryHeader.height);
+    .toBeCloseTo(galleryIntro.y - galleryHeader.y - galleryHeader.height);
 });
 
 test('video details and mobile image details stack at full width', async ({ page }) => {
@@ -28,7 +28,7 @@ test('video details and mobile image details stack at full width', async ({ page
       const heading = header.getByRole('heading', { level: 1 });
       const logo = (await header.getByRole('link', { name: 'NUKUVV DESIGN' }).boundingBox())!;
       const title = (await heading.boundingBox())!;
-      const lead = width >= 768 ? '.video-and-right-still' : '[data-media]';
+      const lead = width >= 768 ? '.video-row' : '[data-media]';
       const firstMedia = (await page.locator(lead).first().boundingBox())!;
       const lastMedia = (await page.locator('[data-media]').last().boundingBox())!;
       const details = page.getByRole('link', { name: /instagram/i });
@@ -119,21 +119,16 @@ test('Fresh Breezer uses the full video as its detail media', async ({ page }) =
 
   for (const width of [1024, 768]) {
     await page.setViewportSize({ width, height: 600 });
+    await expect(stills.first()).toBeHidden();
+    await expect(stills.last()).toBeVisible();
     await expect(async () => {
-      const row = (await page.locator('.video-and-right-still').boundingBox())!;
-      const details = (await page.locator('.details').boundingBox())!;
+      const row = (await page.locator('.video-row').boundingBox())!;
       const tabletPlayer = (await video.boundingBox())!;
-      const tabletLeft = (await stills.first().boundingBox())!;
       const tabletRight = (await stills.last().boundingBox())!;
       expect(tabletPlayer.x).toBeCloseTo(row.x);
       expect(tabletRight.y).toBeCloseTo(tabletPlayer.y);
       expect(tabletRight.x - (tabletPlayer.x + tabletPlayer.width)).toBeCloseTo(rightGap);
       expect(tabletRight.x + tabletRight.width).toBeCloseTo(row.x + row.width);
-      expect(tabletLeft.y).toBeGreaterThan(row.y + row.height);
-      expect(tabletLeft.y + tabletLeft.height).toBeLessThan(details.y);
-      expect(tabletLeft.x).toBeCloseTo(row.x);
-      expect(tabletLeft.width).toBeCloseTo(row.width);
-      expect(tabletLeft.height).toBeCloseTo(400);
     }).toPass({ timeout: 5000 });
   }
 

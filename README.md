@@ -2,7 +2,7 @@
 
 A static Astro portfolio with an editable MDX CV and one Markdown file per work in `src/content/works/`.
 
-Name each Markdown file after its project using a URL slug such as `fresh-breezer.md`. Set `title` for the display name and `releaseDate` in `YYYY-MM-DD` format. The gallery and work navigation list pinned projects first, then all other projects, with newest releases first in each group. Set `pin: true` in frontmatter to pin a project. The default is `false`.
+Name each Markdown file after its project using a URL slug such as `fresh-breezer.md`. Set `title` for the display name and `releaseDate` in `YYYY-MM-DD` format. The gallery opens with the projects in `featuredWorkOrder` in `src/lib/works.ts`. The remaining projects are grouped by `pin`, with pinned projects first and newest releases first in each group. Set `pin: true` in frontmatter to pin a project. The default is `false`.
 
 ## Develop
 

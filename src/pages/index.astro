@@ -1,7 +1,8 @@
 ---
 import GalleryImage from "../components/GalleryImage.astro";
+import UnderlinedLink from "../components/UnderlinedLink.astro";
 import Base from "../layouts/Base.astro";
-import { getOrderedWorks } from "../lib/works";
+import { getOrderedWorks, withBase } from "../lib/works";
 
 const works = await getOrderedWorks();
 const desktopColumns = 3;
@@ -31,6 +32,12 @@ for (const [index, work] of works.entries()) {
 
 <Base>
   <h1 class="sr-only">Gallery</h1>
+  <p class="gallery-intro">
+    <span>Nikita Vidmanov · 3D Motion Design, Look Development &amp; Simulation</span>
+    <UnderlinedLink class="contact-link" href={withBase("cv#contact")} persistent>
+      CONTACT
+    </UnderlinedLink>
+  </p>
   <div class="grid" style={{ "--desktop-columns": desktopColumns }}>
     {works.map((work, index) => (
       <GalleryImage work={work} desktopOrder={desktopOrder[index] ?? index} />
@@ -45,6 +52,18 @@ for (const [index, work] of works.entries()) {
     height: 1px;
     overflow: hidden;
     clip: rect(0 0 0 0);
+  }
+  .gallery-intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 0 0 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .contact-link {
+    font-weight: 600;
   }
   .grid {
     display: grid;

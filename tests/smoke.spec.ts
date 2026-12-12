@@ -1,5 +1,33 @@
 import { test, expect } from '@playwright/test';
 
+test('wide screens center the gallery, project pages, and CV on the same grid', async ({ page }) => {
+  for (const [width, height] of [[2560, 1440], [3840, 2160]]) {
+    await page.setViewportSize({ width, height });
+    for (const [path, selector, contentWidth] of [
+      ['./', 'main .grid', 1440],
+      ['./work/showreel', 'main article', 1440],
+      ['./work/dragon-vfx', 'main article', 1440],
+      ['./cv', 'main article', 800],
+    ] as const) {
+      await page.goto(path);
+      const clientWidth = await page.evaluate(() => document.documentElement.clientWidth);
+      const leftEdge = (clientWidth - 1440) / 2;
+      const content = (await page.locator(selector).boundingBox())!;
+      const brand = (await page.getByRole('link', { name: 'NUKUVV DESIGN' }).boundingBox())!;
+      expect(content.x).toBeCloseTo(leftEdge);
+      expect(content.width).toBeCloseTo(contentWidth);
+      expect(brand.x).toBeCloseTo(leftEdge);
+
+      if (path === './work/dragon-vfx') {
+        const still = (await page.locator('.side-still.left').boundingBox())!;
+        const video = (await page.locator('video').boundingBox())!;
+        expect(still.width).toBeGreaterThan(content.width / 5);
+        expect(video.width).toBeLessThan(content.width * 0.6);
+      }
+    }
+  }
+});
+
 test('top bar navigates between pages and underlines the current link', async ({ page }) => {
   await page.goto('./');
   const bar = page.getByRole('banner');

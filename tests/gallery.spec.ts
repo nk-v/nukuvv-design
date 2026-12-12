@@ -1,17 +1,52 @@
 import { test, expect } from '@playwright/test';
 
-test('the Showreel preview spans two columns where space permits', async ({ page }) => {
+test('the gallery introduction links directly to the CV contact section', async ({ page }) => {
+  for (const width of [3840, 1280, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('./');
+    const intro = page.locator('.gallery-intro');
+    const description = intro.getByText('Nikita Vidmanov · 3D Motion Design, Look Development & Simulation');
+    const contact = intro.getByRole('link', { name: 'CONTACT', exact: true });
+    await expect(intro).toHaveCSS('text-transform', 'uppercase');
+    await expect(intro).toHaveCSS('font-style', 'normal');
+    await expect(contact).toHaveCSS('font-weight', '600');
+    await expect(contact).toBeInViewport({ ratio: 1 });
+    const galleryBox = (await page.locator('.grid').boundingBox())!;
+    const descriptionBox = (await description.boundingBox())!;
+    const contactBox = (await contact.boundingBox())!;
+    expect(descriptionBox.x).toBeCloseTo(galleryBox.x);
+    expect(contactBox.x + contactBox.width).toBeCloseTo(galleryBox.x + galleryBox.width);
+    await contact.click();
+    await expect(page).toHaveURL(/\/cv\/?#contact$/);
+    await expect(page.getByRole('heading', { name: 'Contact', exact: true })).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  }
+});
+
+test('the gallery opens with the featured projects and gives the Showreel two columns where space permits', async ({ page }) => {
   await page.goto('./');
   const gallery = page.locator('.grid');
   const showreel = gallery.getByRole('link', { name: 'Showreel 2025', exact: true });
-  const firstWork = gallery.getByRole('link', { name: 'FRESH BREEZER', exact: true });
+  const firstWork = gallery.getByRole('link', { name: 'DRAGON VFX', exact: true });
+  const featured = ['Showreel 2025', 'DRAGON VFX', 'FRESH BREEZER', 'HANDS', 'CRESTA'];
+  const cards = gallery.getByRole('link');
+  for (const [index, title] of featured.entries()) {
+    await expect(cards.nth(index)).toHaveAccessibleName(title);
+  }
   await expect(showreel.locator('img')).toBeVisible();
   await expect(showreel.locator('video')).toHaveCount(0);
 
   for (const [width, columns, previewHeight] of [
+    [3840, 3, 500], [2560, 3, 500],
     [1280, 3, 500], [1024, 2, 450], [768, 2, 450], [600, 2, 450], [599, 1, 400], [390, 1, 400],
   ]) {
     await page.setViewportSize({ width, height: 900 });
+    const visualOrder = await cards.evaluateAll((links) => links.map((link) => {
+      const { x, y } = link.getBoundingClientRect();
+      return { x, y, title: link.getAttribute('aria-label') };
+    }).sort((a, b) => a.y - b.y || a.x - b.x).map(({ title }) => title));
+    expect(visualOrder.slice(0, featured.length)).toEqual(featured);
+
     const galleryBox = (await gallery.boundingBox())!;
     const previewBox = (await showreel.locator('img').boundingBox())!;
     const firstWorkBox = (await firstWork.boundingBox())!;
