@@ -315,13 +315,13 @@ const galleryStyle = isImageGallery
     }
   }
   @media (768px <= width <= 1024px) {
-    /* Let the left still move after the details while the video and right still stay paired. */
-    .stack:has(.with-stills),
     .with-stills {
       display: contents;
     }
     .with-stills .left {
       order: 1;
+      height: 400px;
+      object-fit: cover;
     }
   }
   @media (min-width: 768px) and (forced-colors: none) {

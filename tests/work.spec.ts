@@ -129,9 +129,11 @@ test('Fresh Breezer uses the full video as its detail media', async ({ page }) =
       expect(tabletRight.y).toBeCloseTo(tabletPlayer.y);
       expect(tabletRight.x - (tabletPlayer.x + tabletPlayer.width)).toBeCloseTo(rightGap);
       expect(tabletRight.x + tabletRight.width).toBeCloseTo(row.x + row.width);
-      expect(tabletLeft.y).toBeGreaterThan(details.y + details.height);
+      expect(tabletLeft.y).toBeGreaterThan(row.y + row.height);
+      expect(tabletLeft.y + tabletLeft.height).toBeLessThan(details.y);
       expect(tabletLeft.x).toBeCloseTo(row.x);
       expect(tabletLeft.width).toBeCloseTo(row.width);
+      expect(tabletLeft.height).toBeCloseTo(400);
     }).toPass({ timeout: 5000 });
   }
 
