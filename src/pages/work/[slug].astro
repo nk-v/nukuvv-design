@@ -95,37 +95,39 @@ const galleryStyle = isImageGallery
           >
             {m.sideStills && (
               <Image
-                class:list={["side-still", { "dragon-close-up": work.id === "dragon-vfx" }]}
+                class:list={["side-still left", { "dragon-close-up": work.id === "dragon-vfx" }]}
                 src={m.sideStills.left}
                 quality={94}
                 alt=""
                 loading="lazy"
               />
             )}
-            <video
-              data-media
-              data-play-in-view={!isShowreel ? "" : undefined}
-              data-showreel={isShowreel ? "" : undefined}
-              controls
-              tabindex="0"
-              aria-label={title}
-              src={m.url}
-              poster={m.posterUrl}
-              width={m.poster?.width}
-              height={m.poster?.height}
-              loop={!isShowreel}
-              playsinline
-              preload="none"
-            />
-            {m.sideStills && (
-              <Image
-                class="side-still right"
-                src={m.sideStills.right}
-                quality={94}
-                alt=""
-                loading="lazy"
+            <div class="video-and-right-still">
+              <video
+                data-media
+                data-play-in-view={!isShowreel ? "" : undefined}
+                data-showreel={isShowreel ? "" : undefined}
+                controls
+                tabindex="0"
+                aria-label={title}
+                src={m.url}
+                poster={m.posterUrl}
+                width={m.poster?.width}
+                height={m.poster?.height}
+                loop={!isShowreel}
+                playsinline
+                preload="none"
               />
-            )}
+              {m.sideStills && (
+                <Image
+                  class="side-still right"
+                  src={m.sideStills.right}
+                  quality={94}
+                  alt=""
+                  loading="lazy"
+                />
+              )}
+            </div>
           </div>
         ),
       )}
@@ -247,8 +249,23 @@ const galleryStyle = isImageGallery
   .stack video {
     background-color: #000;
   }
+  .video-and-right-still {
+    display: contents;
+  }
   .side-still {
-    display: none;
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  @media (width < 768px) {
+    .with-stills {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--media-gap);
+    }
+    .with-stills video {
+      order: -1;
+    }
   }
   @media (min-width: 768px) {
     .image-gallery {
@@ -272,14 +289,16 @@ const galleryStyle = isImageGallery
     .with-stills {
       --video-row-height: min(75dvh, 80vw);
       --video-width: calc(var(--video-row-height) * var(--video-aspect-ratio, 2 / 3));
+    }
+    .with-stills:first-child {
+      --video-row-height: min(var(--lead-media-height), 80vw);
+    }
+    .with-stills .video-and-right-still {
       display: grid;
       grid-template-columns: var(--video-width) minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr);
       column-gap: var(--media-gap);
       height: var(--video-row-height);
-    }
-    .with-stills:first-child {
-      --video-row-height: min(var(--lead-media-height), 80vw);
     }
     .stack .with-stills video:not(:fullscreen) {
       width: 100%;
@@ -288,18 +307,21 @@ const galleryStyle = isImageGallery
       aspect-ratio: var(--video-aspect-ratio, 2 / 3);
       object-fit: cover;
     }
-    .with-stills .side-still {
-      width: 100%;
+    .with-stills .right {
       height: 100%;
       min-height: 0;
       object-fit: cover;
-    }
-    .with-stills .right {
-      display: block;
       object-position: 43% center;
     }
-    .with-stills .dragon-close-up {
-      object-position: right top;
+  }
+  @media (768px <= width <= 1024px) {
+    /* Let the left still move after the details while the video and right still stay paired. */
+    .stack:has(.with-stills),
+    .with-stills {
+      display: contents;
+    }
+    .with-stills .left {
+      order: 1;
     }
   }
   @media (min-width: 768px) and (forced-colors: none) {
@@ -323,10 +345,22 @@ const galleryStyle = isImageGallery
   }
   @media (width > 1024px) {
     .with-stills {
+      display: grid;
       grid-template-columns: minmax(0, 1fr) var(--video-width) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      column-gap: var(--media-gap);
+      height: var(--video-row-height);
     }
-    .with-stills .side-still {
-      display: block;
+    .with-stills .video-and-right-still {
+      display: contents;
+    }
+    .with-stills .left {
+      height: 100%;
+      min-height: 0;
+      object-fit: cover;
+    }
+    .with-stills .dragon-close-up {
+      object-position: right top;
     }
   }
 </style>
