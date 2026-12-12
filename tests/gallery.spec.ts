@@ -8,7 +8,9 @@ test('the Showreel preview spans two columns where space permits', async ({ page
   await expect(showreel.locator('img')).toBeVisible();
   await expect(showreel.locator('video')).toHaveCount(0);
 
-  for (const [width, columns] of [[1280, 3], [1024, 2], [768, 2], [390, 1]]) {
+  for (const [width, columns, previewHeight] of [
+    [1280, 3, 500], [1024, 2, 450], [768, 2, 450], [600, 2, 450], [599, 1, 400], [390, 1, 400],
+  ]) {
     await page.setViewportSize({ width, height: 900 });
     const galleryBox = (await gallery.boundingBox())!;
     const previewBox = (await showreel.locator('img').boundingBox())!;
@@ -19,7 +21,9 @@ test('the Showreel preview spans two columns where space permits', async ({ page
     expect(previewBox.x).toBeCloseTo(galleryBox.x);
     expect(previewBox.y).toBeCloseTo(galleryBox.y);
     expect(previewBox.width).toBeCloseTo(span * columnWidth + (span - 1) * 8, 1);
+    expect(previewBox.height).toBe(previewHeight);
     expect(firstWorkBox.width).toBeCloseTo(columnWidth, 1);
+    await expect(firstWork.locator('.image')).toHaveCSS('height', `${previewHeight}px`);
     if (columns === 3) {
       expect(firstWorkBox.x).toBeCloseTo(previewBox.x + previewBox.width + 8);
       expect(firstWorkBox.y).toBeCloseTo(previewBox.y);
@@ -30,7 +34,6 @@ test('the Showreel preview spans two columns where space permits', async ({ page
       expect(firstWorkBox.y).toBeCloseTo(caption.y + caption.height + 16);
       await expect(showreel.locator('.title')).toHaveCSS('opacity', '1');
       if (width === 390) {
-        expect(previewBox.height).toBe(400);
         await expect(showreel.locator('.title')).toHaveCSS('font-size', '18px');
       }
     }

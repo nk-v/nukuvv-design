@@ -104,7 +104,7 @@ const galleryStyle = isImageGallery
             )}
             <video
               data-media
-              data-autoplay-preview={!isShowreel ? "" : undefined}
+              data-play-in-view={!isShowreel ? "" : undefined}
               data-showreel={isShowreel ? "" : undefined}
               controls
               tabindex="0"
@@ -113,7 +113,6 @@ const galleryStyle = isImageGallery
               poster={m.posterUrl}
               width={m.poster?.width}
               height={m.poster?.height}
-              muted={!isShowreel}
               loop={!isShowreel}
               playsinline
               preload="none"
@@ -154,44 +153,26 @@ const galleryStyle = isImageGallery
 </Base>
 
 <script>
-  const showreel = document.querySelector<HTMLVideoElement>("video[data-showreel]");
-  if (showreel) {
-    void showreel.play().catch((error) => {
-      if (error.name !== "NotAllowedError") return;
-      showreel.muted = true;
-      void showreel.play().catch(() => {});
+  function playVideo(video: HTMLVideoElement) {
+    void video.play().catch((error) => {
+      if (error.name !== "NotAllowedError" || video.muted) return;
+      video.muted = true;
+      void video.play().catch(() => {});
     });
   }
 
-  const videos =
-    document.querySelectorAll<HTMLVideoElement>("video[data-autoplay-preview]");
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      const v = e.target as HTMLVideoElement;
-      if (e.isIntersecting) v.play().catch(() => {});
-      else v.pause();
+  const showreel = document.querySelector<HTMLVideoElement>("video[data-showreel]");
+  if (showreel) playVideo(showreel);
+
+  const videos = document.querySelectorAll<HTMLVideoElement>("video[data-play-in-view]");
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const video = entry.target as HTMLVideoElement;
+      if (entry.isIntersecting) playVideo(video);
+      else video.pause();
     }
   });
-  const show = (v: HTMLVideoElement) => () => (v.controls = true);
-  const hide = (v: HTMLVideoElement) => () => (v.controls = false);
-  videos.forEach((v) => {
-    v.controls = false;
-    io.observe(v);
-    v.addEventListener("mouseenter", show(v));
-    v.addEventListener("mouseleave", hide(v));
-    v.addEventListener("focus", show(v));
-    v.addEventListener("blur", hide(v));
-    v.addEventListener("touchstart", show(v), { passive: true });
-  });
-  document.addEventListener(
-    "touchstart",
-    (e) => {
-      videos.forEach((v) => {
-        if (e.target !== v) v.controls = false;
-      });
-    },
-    { passive: true },
-  );
+  videos.forEach((video) => observer.observe(video));
 </script>
 
 <style>

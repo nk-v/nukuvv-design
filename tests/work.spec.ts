@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { chromium, test, expect } from '@playwright/test';
 
 test('gallery click-through opens the matching detail page', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
@@ -118,12 +118,14 @@ test('Fresh Breezer uses the full video as its detail media', async ({ page }) =
     await page.setViewportSize({ width, height: 600 });
     await expect(stills.first()).toBeHidden();
     await expect(stills.last()).toBeVisible();
-    const row = (await page.locator('.video-row').boundingBox())!;
-    const tabletPlayer = (await video.boundingBox())!;
-    const tabletRight = (await stills.last().boundingBox())!;
-    expect(tabletPlayer.x).toBeCloseTo(row.x);
-    expect(tabletRight.x - (tabletPlayer.x + tabletPlayer.width)).toBeCloseTo(rightGap);
-    expect(tabletRight.x + tabletRight.width).toBeCloseTo(row.x + row.width);
+    await expect(async () => {
+      const row = (await page.locator('.video-row').boundingBox())!;
+      const tabletPlayer = (await video.boundingBox())!;
+      const tabletRight = (await stills.last().boundingBox())!;
+      expect(tabletPlayer.x).toBeCloseTo(row.x);
+      expect(tabletRight.x - (tabletPlayer.x + tabletPlayer.width)).toBeCloseTo(rightGap);
+      expect(tabletRight.x + tabletRight.width).toBeCloseTo(row.x + row.width);
+    }).toPass({ timeout: 5000 });
   }
 
   await page.setViewportSize({ width: 767, height: 800 });
@@ -132,6 +134,40 @@ test('Fresh Breezer uses the full video as its detail media', async ({ page }) =
   await expect(video).toBeVisible();
   await expect(video).toHaveCSS('object-fit', 'contain');
 });
+
+for (const [policy, muted] of [
+  ['no-user-gesture-required', false],
+  ['user-gesture-required', true],
+] as const) {
+  test(`video work autoplay with ${policy}`, async ({ baseURL }) => {
+    const browser = await chromium.launch({ args: [`--autoplay-policy=${policy}`] });
+    try {
+      const page = await browser.newPage({ baseURL });
+      let playbackStarted = false;
+      await page.exposeFunction('reportPlayback', () => { playbackStarted = true; });
+      await page.addInitScript(() => {
+        document.addEventListener('playing', () => {
+          void (window as Window & { reportPlayback: () => Promise<void> }).reportPlayback();
+        }, { capture: true, once: true });
+      });
+      for (const work of ['dragon-vfx', 'fresh-breezer', 'hands', 'in-verse', 'iphone-disintegration', 'meta-verse', 'showreel']) {
+        await test.step(work, async () => {
+          playbackStarted = false;
+          await page.goto(`work/${work}`);
+          // Wait without evaluating in the page, which can grant user activation in Chromium.
+          await expect.poll(() => playbackStarted).toBe(true);
+          const video = page.locator('video[data-media]');
+          await expect(video).toHaveJSProperty('defaultMuted', false);
+          // Meta Verse has no audio track, so autoplay policy may treat it differently.
+          if (work !== 'meta-verse' || !muted) await expect(video).toHaveJSProperty('muted', muted);
+          await expect(video).toHaveJSProperty('controls', true);
+        });
+      }
+    } finally {
+      await browser.close();
+    }
+  });
+}
 
 test('full videos are the first media item on their detail pages', async ({ page }) => {
   for (const [work, filename] of [
@@ -159,33 +195,19 @@ test('HANDS uses its original stills around the inline video', async ({ page }) 
   await expect(page.locator('.description img')).toHaveCount(0);
 
   const video = page.locator('video[data-media]');
-  await expect(video).toHaveJSProperty('muted', true);
   await expect(video).toHaveJSProperty('loop', true);
   await expect(video).toHaveJSProperty('playsInline', true);
   await video.scrollIntoViewIfNeeded();
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused && v.currentTime > 0)).toBe(true);
 });
 
-test('video controls appear on hover and videos pause when off-screen', async ({ page }) => {
+test('video controls are enabled before interaction and videos pause when off-screen', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 450 });
   await page.goto('work/iphone-disintegration');
   const video = page.locator('video[data-media]');
   await video.scrollIntoViewIfNeeded();
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
-  await video.hover();
   await expect(video).toHaveJSProperty('controls', true);
-  await page.mouse.move(0, 0);
-  await expect(video).toHaveJSProperty('controls', false);
-
-  await video.focus();
-  await expect(video).toHaveJSProperty('controls', true);
-  await video.blur();
-  await expect(video).toHaveJSProperty('controls', false);
-
-  await video.dispatchEvent('touchstart');
-  await expect(video).toHaveJSProperty('controls', true);
-  await page.locator('h1').dispatchEvent('touchstart', { bubbles: true });
-  await expect(video).toHaveJSProperty('controls', false);
   await page.addStyleTag({ content: 'body { padding-bottom: 100vh; }' });
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);

@@ -2,11 +2,32 @@ import { test, expect } from '@playwright/test';
 
 test('CV page renders MDX sections and a PDF link', async ({ page }) => {
   await page.goto('./cv');
-  for (const name of ['Experience', 'Education', 'Skills', 'Contact']) {
+  const cv = page.locator('.cv');
+  const title = cv.getByRole('heading', { level: 1 });
+  await expect(title).toHaveText('Nikita Vidmanov');
+  await expect(title).toHaveCSS('text-transform', 'none');
+  const role = cv.getByRole('heading', { level: 2, name: 'CG Generalist' });
+  await expect(role).toHaveCSS('text-transform', 'uppercase');
+  await expect(role).toHaveCSS('font-size', '22px');
+
+  for (const name of ['Experience', 'Awards & Screenings', 'Education', 'Skills', 'Contact']) {
     const heading = page.getByRole('heading', { level: 2, name });
     await expect(heading).toBeVisible();
     await expect(heading).toHaveCSS('font-family', /^"?Helvetica Neue"?,/);
-    await expect(heading).toHaveCSS('font-weight', '500');
+    await expect(heading).toHaveCSS('font-weight', '700');
+    await expect(heading).toHaveCSS('text-transform', 'uppercase');
+    await expect(heading).toHaveCSS('font-size', '22px');
+  }
+  const entryLabels = cv.locator('li > strong');
+  await expect(entryLabels).toHaveCount(6);
+  for (const label of await entryLabels.all()) {
+    await expect(label).toHaveCSS('font-weight', '600');
+    await expect(label).toHaveCSS('text-transform', 'uppercase');
+  }
+  for (const name of ['Disciplines', 'Software', 'Renderers']) {
+    const label = cv.locator('.skills dt').filter({ hasText: name });
+    await expect(label).toHaveCSS('font-weight', '600');
+    await expect(label).toHaveCSS('text-transform', 'uppercase');
   }
   const pdf = page.getByRole('link', { name: /download pdf/i });
   await expect(pdf).toBeVisible();
