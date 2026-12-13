@@ -31,10 +31,6 @@ for (const [index, work] of works.entries()) {
 
 <Base>
   <h1 class="sr-only">Gallery</h1>
-  <p class="gallery-intro page-name">
-    <span>Nikita Vidmanov</span> · 3D Motion Design / Look Development /
-    Simulations
-  </p>
   <div class="grid" style={{ "--desktop-columns": desktopColumns }}>
     {works.map((work, index) => (
       <GalleryImage work={work} desktopOrder={desktopOrder[index] ?? index} />

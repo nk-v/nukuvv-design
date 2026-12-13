@@ -34,18 +34,19 @@ const underlineThickness = `${thickness}px`;
 
 <style define:vars={{ underlineThickness }}>
   a {
+    --resolved-underline-thickness: var(--link-underline-thickness, var(--underlineThickness));
     background-image: linear-gradient(currentColor, currentColor);
     background-position: left bottom;
     background-repeat: no-repeat;
-    background-size: 0% var(--underlineThickness);
+    background-size: 0% var(--resolved-underline-thickness);
   }
   a[href]:is(:hover, :focus-visible),
   a[aria-current="page"] {
-    background-size: 100% var(--underlineThickness);
+    background-size: 100% var(--resolved-underline-thickness);
   }
   :global(.cv) a,
   a.persistent-underline {
-    background-size: 100% var(--underlineThickness);
+    background-size: 100% var(--resolved-underline-thickness);
   }
   @media (prefers-reduced-motion: no-preference) {
     a[href]:not([aria-current="page"]) {
@@ -60,19 +61,19 @@ const underlineThickness = `${thickness}px`;
   @keyframes redraw-underline {
     0% {
       background-position: right bottom;
-      background-size: 100% var(--underlineThickness);
+      background-size: 100% var(--resolved-underline-thickness);
     }
     50% {
       background-position: right bottom;
-      background-size: 0% var(--underlineThickness);
+      background-size: 0% var(--resolved-underline-thickness);
     }
     50.01% {
       background-position: left bottom;
-      background-size: 0% var(--underlineThickness);
+      background-size: 0% var(--resolved-underline-thickness);
     }
     100% {
       background-position: left bottom;
-      background-size: 100% var(--underlineThickness);
+      background-size: 100% var(--resolved-underline-thickness);
     }
   }
   @media (forced-colors: active) {
@@ -81,7 +82,7 @@ const underlineThickness = `${thickness}px`;
     a[href]:is(:hover, :focus-visible),
     a[aria-current="page"] {
       text-decoration: underline;
-      text-decoration-thickness: var(--underlineThickness);
+      text-decoration-thickness: var(--resolved-underline-thickness);
     }
   }
 </style>

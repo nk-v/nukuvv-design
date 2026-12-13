@@ -29,6 +29,40 @@ test('the gallery navigation links directly to the CV contact section', async ({
     await page.goto('./');
     const intro = page.locator('.gallery-intro');
     const navigation = page.getByRole('navigation');
+    const menu = navigation.getByRole('button', { name: 'Menu' });
+    if (width < 768) {
+      await expect(menu).toHaveAttribute('aria-expanded', 'false');
+      await expect(navigation.getByRole('link')).toHaveCount(0);
+      await menu.press('Enter');
+      await expect(menu).toHaveAttribute('aria-expanded', 'true');
+      await page.keyboard.press('Tab');
+      await expect(navigation.getByRole('link', { name: 'Gallery' })).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(menu).toBeFocused();
+      await expect(navigation.getByRole('link')).toHaveCount(0);
+      await menu.click();
+      const current = navigation.getByRole('link', { name: 'Gallery' });
+      await expect(current).toHaveCSS('background-size', '100% 1.5px');
+      await expect(current).toHaveCSS('background-origin', 'content-box');
+      const contentHeight = await current.evaluate((link) => {
+        const style = getComputedStyle(link);
+        return link.getBoundingClientRect().height
+          - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      });
+      expect(contentHeight).toBeCloseTo(
+        await current.evaluate((link) => parseFloat(getComputedStyle(link).lineHeight)),
+        1,
+      );
+      const cv = navigation.getByRole('link', { name: 'CV', exact: true });
+      await expect(cv).toHaveCSS('background-size', '0% 1.5px');
+      await expect(cv).toHaveCSS('transition-property', 'background-size');
+      await cv.hover();
+      await expect(cv).toHaveCSS('background-size', '100% 1.5px');
+    } else {
+      await expect(menu).toBeHidden();
+      await expect(navigation.getByRole('link', { name: 'Gallery' }))
+        .toHaveCSS('background-size', '100% 2px');
+    }
     const contact = navigation.getByRole('link', { name: 'CONTACT', exact: true });
     const cv = navigation.getByRole('link', { name: 'CV', exact: true });
     await expect(navigation.getByRole('link')).toHaveText(['GALLERY', 'CV', 'CONTACT']);
