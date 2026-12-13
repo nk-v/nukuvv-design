@@ -1,6 +1,6 @@
 ---
-title: Showreel 2025
-description: A 2025 showreel featuring 3D motion design, animation, product visuals, and simulations made with Houdini, Cinema 4D, and Blender.
+title: Showreel
+description: A showreel featuring 3D motion design, animation, product visuals, and simulations made with Houdini, Cinema 4D, and Blender.
 releaseDate: "2026-12-10"
 pin: true
 columnSpan: 2

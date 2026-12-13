@@ -1,21 +1,40 @@
 import { test, expect } from '@playwright/test';
 
-test('the gallery introduction links directly to the CV contact section', async ({ page }) => {
+test('the name has the same position, size, and weight on Gallery and CV', async ({ page }) => {
+  const name = page.getByText('Nikita Vidmanov', { exact: true });
+  const nameMetrics = () => name.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const { x, y } = range.getBoundingClientRect();
+    const { fontSize, fontWeight } = getComputedStyle(element);
+    return { x, y, fontSize, fontWeight };
+  });
+
+  for (const width of [320, 485, 820, 1280, 2560]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('./');
+    const gallery = await nameMetrics();
+    await page.goto('./cv');
+    const cv = await nameMetrics();
+    expect(gallery.x).toBeCloseTo(cv.x, 0);
+    expect(gallery.y).toBeCloseTo(cv.y, 0);
+    expect(gallery.fontSize).toBe(cv.fontSize);
+    expect(gallery.fontWeight).toBe(cv.fontWeight);
+  }
+});
+
+test('the gallery navigation links directly to the CV contact section', async ({ page }) => {
   for (const width of [3840, 1280, 390, 320]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('./');
     const intro = page.locator('.gallery-intro');
-    const description = intro.getByText('Nikita Vidmanov · 3D Motion Design, Look Development & Simulation');
-    const contact = intro.getByRole('link', { name: 'CONTACT', exact: true });
-    await expect(intro).toHaveCSS('text-transform', 'uppercase');
-    await expect(intro).toHaveCSS('font-style', 'normal');
-    await expect(contact).toHaveCSS('font-weight', '600');
+    const navigation = page.getByRole('navigation');
+    const contact = navigation.getByRole('link', { name: 'CONTACT', exact: true });
+    const cv = navigation.getByRole('link', { name: 'CV', exact: true });
+    await expect(navigation.getByRole('link')).toHaveText(['GALLERY', 'CV', 'CONTACT']);
+    await expect(intro.getByRole('link', { name: 'CONTACT', exact: true })).toHaveCount(0);
+    await expect(contact).toHaveCSS('font-size', await cv.evaluate((link) => getComputedStyle(link).fontSize));
     await expect(contact).toBeInViewport({ ratio: 1 });
-    const galleryBox = (await page.locator('.grid').boundingBox())!;
-    const descriptionBox = (await description.boundingBox())!;
-    const contactBox = (await contact.boundingBox())!;
-    expect(descriptionBox.x).toBeCloseTo(galleryBox.x);
-    expect(contactBox.x + contactBox.width).toBeCloseTo(galleryBox.x + galleryBox.width);
     await contact.click();
     await expect(page).toHaveURL(/\/cv\/?#contact$/);
     await expect(page.getByRole('heading', { name: 'Contact', exact: true })).toBeInViewport({ ratio: 1 });
@@ -26,9 +45,9 @@ test('the gallery introduction links directly to the CV contact section', async 
 test('the gallery opens with the featured projects and gives the Showreel two columns where space permits', async ({ page }) => {
   await page.goto('./');
   const gallery = page.locator('.grid');
-  const showreel = gallery.getByRole('link', { name: 'Showreel 2025', exact: true });
+  const showreel = gallery.getByRole('link', { name: 'Showreel', exact: true });
   const firstWork = gallery.getByRole('link', { name: 'DRAGON VFX', exact: true });
-  const featured = ['Showreel 2025', 'DRAGON VFX', 'FRESH BREEZER', 'HANDS', 'CRESTA'];
+  const featured = ['Showreel', 'DRAGON VFX', 'FRESH BREEZER', 'HANDS', 'CRESTA'];
   const cards = gallery.getByRole('link');
   for (const [index, title] of featured.entries()) {
     await expect(cards.nth(index)).toHaveAccessibleName(title);
@@ -73,7 +92,7 @@ test('the gallery opens with the featured projects and gives the Showreel two co
   }
   await showreel.click();
   await expect(page).toHaveURL(/\/work\/showreel\/?$/);
-  await expect(page.getByRole('heading', { name: 'Showreel 2025' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Showreel' })).toBeVisible();
   const vimeo = page.locator('.details').getByRole('link', { name: 'Watch on Vimeo' });
   await expect(vimeo).toHaveAttribute('href', 'https://vimeo.com/1056833084?share=copy');
   await expect(vimeo).toHaveCSS('background-size', '100% 1px');
@@ -168,6 +187,7 @@ test('titles are revealed on hover and focus', async ({ page }) => {
   await expect(titleText).toHaveCSS('background-size', '0% 100%');
   await first.hover();
   await expect(title).toHaveCSS('opacity', '1');
+  await expect(titleText).toHaveCSS('font-weight', '350');
   await expect(titleText).toHaveCSS('background-size', '100% 100%');
   await page.mouse.move(0, 0);
   await expect(title).toHaveCSS('opacity', '0');

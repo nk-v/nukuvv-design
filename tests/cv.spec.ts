@@ -130,8 +130,9 @@ test('CV Gmail address is a single animated mail link', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./');
   const navigation = page.getByRole('navigation');
-  await expect(navigation.getByRole('link', { name: 'Contact' })).toHaveCount(0);
   await navigation.getByRole('link', { name: 'CV', exact: true }).click();
+  await navigation.getByRole('link', { name: 'CONTACT', exact: true }).click();
+  await expect(page).toHaveURL(/\/cv\/?#contact$/);
   const link = page.locator('a[href="mailto:nukuvv.contact@gmail.com"]');
   await expect(link).toBeInViewport();
   await expect(link).toHaveCSS('text-transform', 'uppercase');

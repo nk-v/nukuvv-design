@@ -58,9 +58,6 @@ const galleryStyle = isImageGallery
   ogImage={og.src}
   description={description}
 >
-  <h1 id="work-title" slot="work-title">
-    {title}
-  </h1>
   <article class="work" aria-labelledby="work-title">
     <div
       class:list={["stack", { "image-gallery": isImageGallery }]}
@@ -130,25 +127,24 @@ const galleryStyle = isImageGallery
         ),
       )}
     </div>
-    {(year || description || Content || links.length > 0) && (
-      <div class="details">
-        {year && <p>{year}</p>}
-        {Content ? (
-          <div class="description">
-            <Content />
-          </div>
-        ) : (
-          description && <p class="description-summary">{description}</p>
-        )}
-        {links.map(({ href, label }) => (
-          <p class="external-link">
-            <UnderlinedLink href={href} rel="noopener" target="_blank" persistent>
-              {label}
-            </UnderlinedLink>
-          </p>
-        ))}
-      </div>
-    )}
+    <div class="details">
+      <h1 id="work-title">{title}</h1>
+      {year && <p>{year}</p>}
+      {Content ? (
+        <div class="description">
+          <Content />
+        </div>
+      ) : (
+        description && <p class="description-summary">{description}</p>
+      )}
+      {links.map(({ href, label }) => (
+        <p class="external-link">
+          <UnderlinedLink href={href} rel="noopener" target="_blank" persistent>
+            {label}
+          </UnderlinedLink>
+        </p>
+      ))}
+    </div>
   </article>
 </Base>
 
@@ -191,13 +187,22 @@ const galleryStyle = isImageGallery
   }
   .details {
     --description-font-size: 1.125rem;
+    --details-gap: 0.5rem;
     display: grid;
-    gap: 0.5rem;
+    gap: var(--details-gap);
     overflow-wrap: anywhere;
   }
   .details:has(.description) {
     --description-font-size: 1.375rem;
     padding-block-end: 5rem;
+  }
+  .details h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 1.25rem + 2vw, 2.25rem);
+    font-weight: 500;
+  }
+  .details h1:not(:last-child) {
+    margin-block-end: calc(1.25rem - var(--details-gap));
   }
   .details :global(p) {
     margin: 0;
@@ -226,7 +231,7 @@ const galleryStyle = isImageGallery
     --lead-media-height: max(
       1px,
       calc(
-        100dvh - var(--work-header-height, 5rem) - var(--header-content-gap) -
+        100dvh - var(--header-height, 5rem) - var(--header-content-gap) -
           var(--lead-media-bottom-space)
       )
     );

@@ -1,5 +1,26 @@
 import { chromium, test, expect } from '@playwright/test';
 
+test('the Showreel title starts the work description', async ({ page }) => {
+  await page.goto('./work/showreel');
+  await expect(page.getByRole('banner').getByRole('heading')).toHaveCount(0);
+  const details = page.getByRole('article', { name: 'Showreel' }).locator('.details');
+  const title = details.getByRole('heading', { level: 1, name: 'Showreel' });
+  const description = details.locator('h1 + .description');
+  await expect(title).toBeVisible();
+  await expect(title).toHaveCSS('font-weight', '500');
+  await expect(description).toBeVisible();
+
+  for (const [width, fontSize] of [[390, '28px'], [1280, '36px']] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(title).toHaveCSS('font-size', fontSize);
+    const gap = await description.evaluate((element) =>
+      element.getBoundingClientRect().top -
+      element.previousElementSibling!.getBoundingClientRect().bottom,
+    );
+    expect(gap).toBeCloseTo(20);
+  }
+});
+
 test('gallery click-through opens the matching detail page', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('./');
@@ -24,9 +45,7 @@ test('video details and mobile image details stack at full width', async ({ page
     for (const work of width === 390 ? ['fresh-breezer', 'cresta'] : ['fresh-breezer']) {
       await page.goto(`work/${work}`);
       const gutter = width <= 420 ? 16 : 24;
-      const header = page.getByRole('banner');
-      const heading = header.getByRole('heading', { level: 1 });
-      const logo = (await header.getByRole('link', { name: 'NUKUVV DESIGN' }).boundingBox())!;
+      const heading = page.locator('.details').getByRole('heading', { level: 1 });
       const title = (await heading.boundingBox())!;
       const lead = width >= 768 ? '.video-row' : '[data-media]';
       const firstMedia = (await page.locator(lead).first().boundingBox())!;
@@ -34,17 +53,12 @@ test('video details and mobile image details stack at full width', async ({ page
       const details = page.getByRole('link', { name: /instagram/i });
       const link = (await details.boundingBox())!;
 
-      expect(title.y + title.height).toBeLessThan(firstMedia.y);
       expect(firstMedia.y + firstMedia.height).toBeLessThanOrEqual(801);
-      expect(lastMedia.y + lastMedia.height).toBeLessThan(link.y);
+      expect(lastMedia.y + lastMedia.height).toBeLessThan(title.y);
+      expect(title.y + title.height).toBeLessThan(link.y);
       expect(firstMedia.width).toBeCloseTo(width - 2 * gutter);
       expect(firstMedia.x).toBeCloseTo(gutter);
-      if (width === 390) {
-        expect(title.y).toBeGreaterThan(logo.y + logo.height);
-        expect(title.x).toBeCloseTo(logo.x);
-      } else {
-        expect(title.x).toBeGreaterThan(logo.x + logo.width);
-      }
+      expect(title.x).toBeCloseTo(firstMedia.x);
       expect(link.x).toBeCloseTo(firstMedia.x);
       await expect(details).toHaveCSS('text-align', 'left');
     }

@@ -140,6 +140,13 @@ const { columnSpan = 1, cover, previewVideo, title } = work.data;
     opacity: 1;
   }
 
+  @media (width > 1024px) and (hover: hover) and (pointer: fine) {
+    .title {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-weight: 350;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .title-text {
       transition: background-size 0.24s ease-out;

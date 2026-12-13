@@ -122,18 +122,19 @@ test('base style is uppercase sans-serif black and white', async ({ page }) => {
   expect(s.color).toBe('rgb(0, 0, 0)');
 });
 
-test('mobile header keeps a gap between the brand and navigation', async ({ page }) => {
+test('mobile and tablet headers fit the navigation without a gap between wrapped rows', async ({ page }) => {
   await page.goto('./');
   const bar = page.getByRole('banner');
   const brand = bar.getByRole('link', { name: 'NUKUVV DESIGN' });
   const nav = bar.getByRole('navigation');
 
-  for (const width of [320, 375, 421, 485]) {
+  for (const width of [320, 375, 421, 485, 768, 820, 1024]) {
     await page.setViewportSize({ width, height: 800 });
+    await expect(bar).toHaveCSS('row-gap', '0px');
     const brandBox = (await brand.boundingBox())!;
     const navBox = (await nav.boundingBox())!;
     if (navBox.y >= brandBox.y + brandBox.height) {
-      expect(navBox.y - (brandBox.y + brandBox.height)).toBeGreaterThanOrEqual(12);
+      expect(navBox.y).toBeCloseTo(brandBox.y + brandBox.height);
     } else {
       expect(navBox.x - (brandBox.x + brandBox.width)).toBeGreaterThanOrEqual(12);
     }
