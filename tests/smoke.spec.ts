@@ -13,7 +13,7 @@ test('wide screens center the gallery, project pages, and CV on the same grid', 
       const clientWidth = await page.evaluate(() => document.documentElement.clientWidth);
       const leftEdge = (clientWidth - 1440) / 2;
       const content = (await page.locator(selector).boundingBox())!;
-      const brand = (await page.getByRole('link', { name: 'NUKUVV DESIGN' }).boundingBox())!;
+      const brand = (await page.getByRole('link', { name: 'NUKUVV', exact: true }).boundingBox())!;
       expect(content.x).toBeCloseTo(leftEdge);
       expect(content.width).toBeCloseTo(contentWidth);
       expect(brand.x).toBeCloseTo(leftEdge);
@@ -31,13 +31,13 @@ test('wide screens center the gallery, project pages, and CV on the same grid', 
 test('top bar navigates between pages and underlines the current link', async ({ page }) => {
   await page.goto('./');
   const bar = page.getByRole('banner');
-  const brand = bar.getByRole('link', { name: 'NUKUVV DESIGN' });
+  const brand = bar.getByRole('link', { name: 'NUKUVV', exact: true });
   await expect(brand).toBeVisible();
   await brand.hover();
   await expect(brand).toHaveCSS('background-image', 'none');
   await expect(brand).toHaveCSS('text-decoration-line', 'none');
   await expect(brand).toHaveCSS('transition-duration', '0s');
-  await expect(page).toHaveTitle('NUKUVV DESIGN');
+  await expect(page).toHaveTitle('NUKUVV');
 
   const current = bar.getByRole('link').and(bar.locator('nav [aria-current="page"]'));
   await expect(current).toHaveText('GALLERY');
@@ -45,7 +45,8 @@ test('top bar navigates between pages and underlines the current link', async ({
 
   await bar.getByRole('link', { name: 'CV' }).click();
   await expect(page).toHaveURL(/\/cv\/?$/);
-  await expect(page).toHaveTitle('CV - NUKUVV DESIGN');
+  await expect(page).toHaveTitle('CV — NUKUVV');
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'CV — NUKUVV');
   await expect(current).toHaveText('CV');
   await expect(current).toHaveCSS('background-size', '100% 2px');
 
@@ -125,10 +126,10 @@ test('base style is uppercase sans-serif black and white', async ({ page }) => {
 test('mobile and tablet headers fit the navigation without a gap between wrapped rows', async ({ page }) => {
   await page.goto('./');
   const bar = page.getByRole('banner');
-  const brand = bar.getByRole('link', { name: 'NUKUVV DESIGN' });
+  const brand = bar.getByRole('link', { name: 'NUKUVV', exact: true });
   const nav = bar.getByRole('navigation');
 
-  for (const width of [320, 375, 421, 485, 768, 820, 1024]) {
+  for (const width of [320, 375, 421, 485, 767, 768, 820, 1024]) {
     await page.setViewportSize({ width, height: 800 });
     await expect(bar).toHaveCSS('row-gap', '0px');
     const brandBox = (await brand.boundingBox())!;

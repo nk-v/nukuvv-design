@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('CV page renders MDX sections and a PDF link', async ({ page }) => {
   await page.goto('./cv');
   const cv = page.locator('.cv');
-  await expect(cv).toHaveCSS('font-family', 'Helvetica, Arial, sans-serif');
+  await expect(cv).toHaveCSS('font-family', /^"?Helvetica Neue"?, Helvetica, Arial, sans-serif$/);
   const title = cv.getByRole('heading', { level: 1 });
   await expect(title).toHaveText('Nikita Vidmanov');
   await expect(title).toHaveCSS('text-transform', 'none');
@@ -14,8 +14,8 @@ test('CV page renders MDX sections and a PDF link', async ({ page }) => {
   for (const name of ['Experience', 'Awards & Screenings', 'Education', 'Skills', 'Contact']) {
     const heading = page.getByRole('heading', { level: 2, name });
     await expect(heading).toBeVisible();
-    await expect(heading).toHaveCSS('font-family', 'Helvetica, Arial, sans-serif');
-    await expect(heading).toHaveCSS('font-weight', '700');
+    await expect(heading).toHaveCSS('font-family', /^"?Helvetica Neue"?, Helvetica, Arial, sans-serif$/);
+    await expect(heading).toHaveCSS('font-weight', '500');
     await expect(heading).toHaveCSS('text-transform', 'uppercase');
     await expect(heading).toHaveCSS('font-size', '22px');
   }
@@ -23,13 +23,13 @@ test('CV page renders MDX sections and a PDF link', async ({ page }) => {
   await expect(entryLabels).toHaveCount(6);
   for (const label of await entryLabels.all()) {
     await expect(label).toHaveCSS('font-family', /^"?Helvetica Neue"?,/);
-    await expect(label).toHaveCSS('font-weight', '500');
+    await expect(label).toHaveCSS('font-weight', '400');
     await expect(label).toHaveCSS('text-transform', 'uppercase');
   }
   for (const name of ['Disciplines', 'Software', 'Renderers']) {
     const label = cv.locator('.skills dt').filter({ hasText: name });
     await expect(label).toHaveCSS('font-family', /^"?Helvetica Neue"?,/);
-    await expect(label).toHaveCSS('font-weight', '500');
+    await expect(label).toHaveCSS('font-weight', '400');
     await expect(label).toHaveCSS('text-transform', 'uppercase');
   }
   const pdf = page.getByRole('link', { name: /download pdf/i });
@@ -54,12 +54,12 @@ test('CV page is responsive without horizontal overflow', async ({ page }) => {
     );
     expect(overflow).toBe(false);
     const heading = page.getByRole('heading', { level: 1 });
-    await expect(heading).toHaveCSS('font-weight', '400');
+    await expect(heading).toHaveCSS('font-weight', '300');
     const bar = page.getByRole('banner');
-    const brand = bar.getByRole('link', { name: 'NUKUVV DESIGN' });
+    const brand = bar.getByRole('link', { name: 'NUKUVV', exact: true });
     const headerSize = await bar.evaluate((element) => getComputedStyle(element).fontSize);
-    await expect(brand).toHaveCSS('font-size', headerSize);
-    await expect(brand).toHaveCSS('font-weight', '500');
+    await expect(brand).toHaveCSS('font-size', `${parseFloat(headerSize) * 1.5}px`);
+    await expect(brand).toHaveCSS('font-weight', '400');
     await expect(brand).toHaveCSS('font-family', /^"?Helvetica Neue"?,/);
     const brandLineCount = await brand.evaluate(async (element) => {
       const range = document.createRange();
@@ -68,10 +68,16 @@ test('CV page is responsive without horizontal overflow', async ({ page }) => {
       return range.getClientRects().length;
     });
     expect(brandLineCount).toBe(1);
-    const controls = await bar.getByRole('navigation').getByRole('link').all();
-    for (const control of controls) {
-      await expect(control).toHaveCSS('font-size', headerSize);
-      await expect(control).toHaveCSS('font-weight', '400');
+    const navigation = bar.getByRole('navigation');
+    if (width < 768) {
+      await navigation.getByRole('button', { name: 'Menu' }).click();
+    }
+    const controls = navigation.getByRole('link');
+    await expect(controls).toHaveCount(3);
+    const navSize = await navigation.evaluate((element) => getComputedStyle(element).fontSize);
+    for (const control of await controls.all()) {
+      await expect(control).toHaveCSS('font-size', navSize);
+      await expect(control).toHaveCSS('font-weight', '300');
     }
     await expect(page.getByRole('heading', { name: 'Contact' })).toBeVisible();
   }

@@ -4,7 +4,7 @@ import { Image, getImage } from "astro:assets";
 import { render } from "astro:content";
 import UnderlinedLink from "../../components/UnderlinedLink.astro";
 import Base from "../../layouts/Base.astro";
-import { getOrderedWorks, getWorkVideoUrl } from "../../lib/works";
+import { getOrderedWorks, getWorkVideoUrl, withBase } from "../../lib/works";
 
 export async function getStaticPaths() {
   const works = await getOrderedWorks();
@@ -144,22 +144,26 @@ const galleryStyle = isImageGallery
           </UnderlinedLink>
         </p>
       ))}
+      <p class="work-contact">
+        <a class="button-link" href={`${withBase("cv")}#contact`}>Contact</a>
+      </p>
     </div>
   </article>
 </Base>
 
 <script>
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
   function playVideo(video: HTMLVideoElement) {
+    if (reduceMotion.matches) return;
     void video.play().catch((error) => {
-      if (error.name !== "NotAllowedError" || video.muted) return;
+      if (error.name !== "NotAllowedError" || video.muted || reduceMotion.matches) return;
       video.muted = true;
       void video.play().catch(() => {});
     });
   }
 
   const showreel = document.querySelector<HTMLVideoElement>("video[data-showreel]");
-  if (showreel) playVideo(showreel);
-
   const videos = document.querySelectorAll<HTMLVideoElement>("video[data-play-in-view]");
   const observer = new IntersectionObserver((entries) => {
     for (const entry of entries) {
@@ -168,7 +172,19 @@ const galleryStyle = isImageGallery
       else video.pause();
     }
   });
-  videos.forEach((video) => observer.observe(video));
+  function updateAutoplay() {
+    if (reduceMotion.matches) {
+      observer.disconnect();
+      showreel?.pause();
+      videos.forEach((video) => video.pause());
+      return;
+    }
+    if (showreel) playVideo(showreel);
+    videos.forEach((video) => observer.observe(video));
+  }
+
+  updateAutoplay();
+  reduceMotion.addEventListener("change", updateAutoplay);
 </script>
 
 <style>
@@ -209,7 +225,8 @@ const galleryStyle = isImageGallery
   }
   .description,
   .description-summary,
-  .external-link {
+  .external-link,
+  .work-contact {
     font-size: var(--description-font-size);
   }
   .description {
@@ -225,6 +242,9 @@ const galleryStyle = isImageGallery
   }
   .description + p {
     margin-block-start: 1.5rem;
+  }
+  .details .work-contact {
+    margin-block-start: 1rem;
   }
   .stack {
     --media-gap: 0.5rem;

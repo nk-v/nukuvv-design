@@ -1,33 +1,17 @@
 import { test, expect } from '@playwright/test';
 
-test('the name has the same position, size, and weight on Gallery and CV', async ({ page }) => {
-  const name = page.getByText('Nikita Vidmanov', { exact: true });
-  const nameMetrics = () => name.evaluate((element) => {
-    const range = document.createRange();
-    range.selectNodeContents(element);
-    const { x, y } = range.getBoundingClientRect();
-    const { fontSize, fontWeight } = getComputedStyle(element);
-    return { x, y, fontSize, fontWeight };
-  });
-
-  for (const width of [320, 485, 820, 1280, 2560]) {
-    await page.setViewportSize({ width, height: 800 });
-    await page.goto('./');
-    const gallery = await nameMetrics();
-    await page.goto('./cv');
-    const cv = await nameMetrics();
-    expect(gallery.x).toBeCloseTo(cv.x, 0);
-    expect(gallery.y).toBeCloseTo(cv.y, 0);
-    expect(gallery.fontSize).toBe(cv.fontSize);
-    expect(gallery.fontWeight).toBe(cv.fontWeight);
-  }
+test('the gallery has a page heading and opens directly with the work grid', async ({ page }) => {
+  await page.goto('./');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { level: 1 })).toHaveText('Gallery');
+  await expect(main.getByText('Nikita Vidmanov', { exact: false })).toHaveCount(0);
+  await expect(main.locator('h1 + .grid').getByRole('link').first()).toHaveAccessibleName('Showreel');
 });
 
 test('the gallery navigation links directly to the CV contact section', async ({ page }) => {
   for (const width of [3840, 1280, 390, 320]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('./');
-    const intro = page.locator('.gallery-intro');
     const navigation = page.getByRole('navigation');
     const menu = navigation.getByRole('button', { name: 'Menu' });
     if (width < 768) {
@@ -66,7 +50,7 @@ test('the gallery navigation links directly to the CV contact section', async ({
     const contact = navigation.getByRole('link', { name: 'CONTACT', exact: true });
     const cv = navigation.getByRole('link', { name: 'CV', exact: true });
     await expect(navigation.getByRole('link')).toHaveText(['GALLERY', 'CV', 'CONTACT']);
-    await expect(intro.getByRole('link', { name: 'CONTACT', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('main').getByRole('link', { name: 'CONTACT', exact: true })).toHaveCount(0);
     await expect(contact).toHaveCSS('font-size', await cv.evaluate((link) => getComputedStyle(link).fontSize));
     await expect(contact).toBeInViewport({ ratio: 1 });
     await contact.click();

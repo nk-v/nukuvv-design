@@ -24,7 +24,7 @@ test('the Showreel title starts the work description', async ({ page }) => {
 test('gallery click-through opens the matching detail page', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('./');
-  const galleryIntro = (await page.locator('.gallery-intro').boundingBox())!;
+  const galleryGrid = (await page.locator('main .grid').boundingBox())!;
   const galleryHeader = (await page.getByRole('banner').boundingBox())!;
   await page.getByRole('link', { name: 'HANDS' }).click();
   await expect(page).toHaveURL(/\/work\/hands\/?$/);
@@ -34,9 +34,22 @@ test('gallery click-through opens the matching detail page', async ({ page }) =>
   const media = (await leadMedia.boundingBox())!;
   const workHeader = (await page.getByRole('banner').boundingBox())!;
   expect(workHeader.height).toBeCloseTo(galleryHeader.height);
-  expect(media.y).toBeCloseTo(galleryIntro.y);
+  expect(media.y).toBeCloseTo(galleryGrid.y);
   expect(media.y - workHeader.y - workHeader.height)
-    .toBeCloseTo(galleryIntro.y - galleryHeader.y - galleryHeader.height);
+    .toBeCloseTo(galleryGrid.y - galleryHeader.y - galleryHeader.height);
+});
+
+test('a reader can open CV contacts from the end of a mobile work page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const work of ['dragon-vfx', 'cresta', 'random']) {
+    await page.goto(`work/${work}`);
+    const links = page.getByRole('article').getByRole('link');
+    const contact = links.last();
+    await expect(contact).toHaveAccessibleName('Contact');
+    await contact.click();
+    await expect(page).toHaveURL(/\/cv\/?#contact$/);
+    await expect(page.getByRole('heading', { name: 'Contact', exact: true })).toBeInViewport();
+  }
 });
 
 test('video details and mobile image details stack at full width', async ({ page }) => {
@@ -197,6 +210,31 @@ for (const [policy, muted] of [
   });
 }
 
+test('reduced motion keeps work videos paused until the visitor plays them', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const work of ['showreel', 'meta-verse']) {
+    await page.goto(`work/${work}`);
+    const video = page.locator('video[data-media]');
+    await expect(video).toHaveAttribute('poster', /\/_astro\/.+/);
+    await expect(video).toHaveJSProperty('controls', true);
+    const initialPlayback = await video.evaluate((element: HTMLVideoElement) =>
+      new Promise((resolve) => {
+        // Sample after the player has been observed in the viewport.
+        const observer = new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) return;
+          observer.disconnect();
+          resolve({ paused: element.paused, time: element.currentTime });
+        });
+        observer.observe(element);
+      }),
+    );
+    expect(initialPlayback).toEqual({ paused: true, time: 0 });
+    await video.evaluate((element: HTMLVideoElement) => element.play());
+    await expect.poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime))
+      .toBeGreaterThan(0);
+  }
+});
+
 test('full videos are the first media item on their detail pages', async ({ page }) => {
   for (const [work, filename] of [
     ['hands', 'hands-full'],
@@ -277,8 +315,8 @@ test('works with Instagram URLs link back to the original post', async ({ page }
 
 test('open graph tags are present per work', async ({ page }) => {
   await page.goto('work/cloths');
-  await expect(page).toHaveTitle('CLOTHS — NUKUVV DESIGN');
-  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'CLOTHS — NUKUVV DESIGN');
+  await expect(page).toHaveTitle('CLOTHS — NUKUVV');
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'CLOTHS — NUKUVV');
   await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https:\/\/.+/);
 });
