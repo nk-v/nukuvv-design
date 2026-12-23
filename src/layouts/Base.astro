@@ -68,45 +68,47 @@ const measurementId = import.meta.env.PROD
     <link rel="icon" href={withBase("favicon.svg")} type="image/svg+xml" />
   </head>
   <body>
-    <header class="topbar">
-      <a
-        class="brand"
-        href={galleryHref}
-        data-scroll-top={isGallery ? "" : undefined}
-      >
-        {siteName}
-      </a>
-      <nav>
-        <button
-          class="nav-toggle"
-          type="button"
-          aria-label="Menu"
-          aria-controls="header-links"
-          aria-expanded="false"
+    <div class="topbar-sticky">
+      <header class="topbar">
+        <a
+          class="brand"
+          href={galleryHref}
+          data-scroll-top={isGallery ? "" : undefined}
         >
-          <span></span><span></span><span></span>
-        </button>
-        <div class="nav-links" id="header-links">
-          <UnderlinedLink
-            href={galleryHref}
-            aria-current={isGallery ? "page" : undefined}
-            thickness={2}
+          {siteName}
+        </a>
+        <nav>
+          <button
+            class="nav-toggle"
+            type="button"
+            aria-label="Menu"
+            aria-controls="header-links"
+            aria-expanded="false"
           >
-            GALLERY
-          </UnderlinedLink>
-          <UnderlinedLink
-            href={cvHref}
-            aria-current={isCv ? "page" : undefined}
-            thickness={2}
-          >
-            CV
-          </UnderlinedLink>
-          <a class="button-link contact-link" href={`${cvHref}#contact`}>
-            CONTACT
-          </a>
-        </div>
-      </nav>
-    </header>
+            <span></span><span></span><span></span>
+          </button>
+          <div class="nav-links" id="header-links">
+            <UnderlinedLink
+              href={galleryHref}
+              aria-current={isGallery ? "page" : undefined}
+              thickness={2}
+            >
+              GALLERY
+            </UnderlinedLink>
+            <UnderlinedLink
+              href={cvHref}
+              aria-current={isCv ? "page" : undefined}
+              thickness={2}
+            >
+              CV
+            </UnderlinedLink>
+            <a class="button-link contact-link" href={`${cvHref}#contact`}>
+              CONTACT
+            </a>
+          </div>
+        </nav>
+      </header>
+    </div>
     <main>
       <slot />
     </main>
@@ -160,28 +162,44 @@ const measurementId = import.meta.env.PROD
         });
       }
       if (bar) {
+        let barHeight = 0;
         const updateHeight = () => {
+          barHeight = bar.offsetHeight;
           document.body.style.setProperty(
             "--header-height",
-            `${bar.offsetHeight}px`,
+            `${barHeight}px`,
           );
         };
         updateHeight();
         new ResizeObserver(updateHeight).observe(bar);
+
+        const directionThreshold = 8;
+        const scrollRoot = document.documentElement;
+        const scrollPosition = () => {
+          const maxScroll = scrollRoot.scrollHeight - scrollRoot.clientHeight;
+          return Math.max(0, Math.min(window.scrollY, maxScroll));
+        };
+        let hidden = false;
+        let scrollEdge = scrollPosition();
+        window.addEventListener(
+          "scroll",
+          () => {
+            const y = scrollPosition();
+            // Track the furthest point in this direction so small reversals
+            // cannot interrupt the transition, but a slow gesture can.
+            scrollEdge = hidden ? Math.max(scrollEdge, y) : Math.min(scrollEdge, y);
+            const shouldHide = hidden
+              ? y > 0 && scrollEdge - y < directionThreshold
+              : y > barHeight && y - scrollEdge >= directionThreshold;
+            if (shouldHide === hidden) return;
+
+            hidden = shouldHide;
+            scrollEdge = y;
+            bar.classList.toggle("topbar--hidden", hidden);
+          },
+          { passive: true },
+        );
       }
-      let last = window.scrollY;
-      window.addEventListener(
-        "scroll",
-        () => {
-          const y = window.scrollY;
-          if (!bar) return;
-          const hide = y > last && y > bar.offsetHeight;
-          if (y <= 0 || y < last) bar.classList.remove("topbar--hidden");
-          else if (hide) bar.classList.add("topbar--hidden");
-          last = y;
-        },
-        { passive: true },
-      );
     </script>
   </body>
 </html>
@@ -242,13 +260,15 @@ const measurementId = import.meta.env.PROD
     margin-inline: auto;
     padding-inline: var(--page-gutter);
   }
-  .topbar {
-    font-size: clamp(1rem, 5vw, 2.25rem);
+  .topbar-sticky {
     position: sticky;
     top: 0;
-    left: 0;
-    right: 0;
     z-index: 1;
+    pointer-events: none;
+  }
+  .topbar {
+    font-size: clamp(1rem, 5vw, 2.25rem);
+    pointer-events: auto;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -257,7 +277,13 @@ const measurementId = import.meta.env.PROD
     padding-block: var(--header-padding-block);
     background: #fff;
     line-height: 1.2;
-    transition: transform 0.2s;
+    transform: translateY(0);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .topbar {
+      will-change: transform;
+      transition: transform 0.2s ease;
+    }
   }
   .topbar--hidden:not(:focus-within, :has(.nav-toggle[aria-expanded="true"])) {
     transform: translateY(-100%);
