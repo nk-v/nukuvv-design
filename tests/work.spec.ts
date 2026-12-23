@@ -26,8 +26,10 @@ test('gallery click-through opens the matching detail page', async ({ page }) =>
   await page.goto('./');
   const galleryGrid = (await page.locator('main .grid').boundingBox())!;
   const galleryHeader = (await page.getByRole('banner').boundingBox())!;
-  await page.getByRole('link', { name: 'HANDS' }).click();
-  await expect(page).toHaveURL(/\/work\/hands\/?$/);
+  const hands = page.getByRole('link', { name: 'HANDS' });
+  await expect(hands).toHaveAttribute('href', /\/work\/hands\/$/);
+  await hands.click();
+  await expect(page).toHaveURL(/\/work\/hands\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('HANDS');
   const leadMedia = page.locator('[data-media]').first();
   await expect(leadMedia).toHaveCSS('display', 'block');
@@ -37,6 +39,35 @@ test('gallery click-through opens the matching detail page', async ({ page }) =>
   expect(media.y).toBeCloseTo(galleryGrid.y);
   expect(media.y - workHeader.y - workHeader.height)
     .toBeCloseTo(galleryGrid.y - galleryHeader.y - galleryHeader.height);
+});
+
+test('a mobile work page opens before its video starts downloading', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const poster = page.waitForRequest('**/_astro/poster.*.webp');
+  const video = page.waitForRequest('**/_astro/showreel.*.mp4');
+  let videoRequested = false;
+  void video.then(() => { videoRequested = true; }, () => {});
+  let releasePoster!: () => void;
+  const posterGate = new Promise<void>((resolve) => { releasePoster = resolve; });
+  await page.route('**/_astro/poster.*.webp', async (route) => {
+    await posterGate;
+    await route.continue();
+  });
+
+  try {
+    await page.goto('work/showreel/', { waitUntil: 'domcontentloaded' });
+    await poster;
+    await expect(page.getByRole('heading', { name: 'Showreel' })).toBeVisible();
+    await page.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length > 0);
+    expect(videoRequested).toBe(false);
+  } finally {
+    releasePoster();
+  }
+
+  await video;
+  const player = page.locator('video[data-media]');
+  await expect.poll(() => player.evaluate((element: HTMLVideoElement) => element.currentTime))
+    .toBeGreaterThan(0);
 });
 
 test('a reader can open CV contacts from the end of a mobile work page', async ({ page }) => {
@@ -288,7 +319,7 @@ test('the media stacks show all of their self-hosted images in order', async ({ 
       const image = images.nth(index);
       const filename = work === 'reds' && index === 0 ? 'preview' : String(index + 1).padStart(2, '0');
       await expect(image).toHaveAttribute('src', new RegExp(`/_astro/${filename}\\.`));
-      await expect(image).toHaveAttribute('loading', 'lazy');
+      await expect(image).toHaveAttribute('loading', index === 0 ? 'eager' : 'lazy');
       await image.scrollIntoViewIfNeeded();
       await expect.poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     }

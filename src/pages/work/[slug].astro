@@ -40,6 +40,8 @@ const items = await Promise.all(
       : m,
   ),
 );
+const lead = items[0];
+const leadPoster = lead?.type === "video" ? lead.posterUrl : undefined;
 const isImageGallery = items.length > 1 && items.every((item) => item.type === "image");
 const galleryStyle = isImageGallery
   ? {
@@ -58,6 +60,17 @@ const galleryStyle = isImageGallery
   ogImage={og.src}
   description={description}
 >
+  <Fragment slot="head">
+    {leadPoster && <link rel="preload" as="image" href={leadPoster} fetchpriority="high" />}
+    {Content && (
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap"
+        media="print"
+        onload="this.setAttribute('media', 'all')"
+      />
+    )}
+  </Fragment>
   <article class="work" aria-labelledby="work-title">
     <div
       class:list={["stack", { "image-gallery": isImageGallery }]}
@@ -66,7 +79,7 @@ const galleryStyle = isImageGallery
       role={isImageGallery ? "region" : undefined}
       aria-label={isImageGallery ? `${title} image gallery` : undefined}
     >
-      {items.map((m) =>
+      {items.map((m, index) =>
         m.type === "image" ? (
           <Image
             data-media
@@ -74,7 +87,8 @@ const galleryStyle = isImageGallery
             alt={m.alt ?? ""}
             widths={[800, 1200, 1600]}
             sizes="(max-width: 420px) calc(100vw - 2rem), min(calc(100vw - 3rem), 1440px)"
-            loading="lazy"
+            loading={index === 0 ? "eager" : "lazy"}
+            fetchpriority={index === 0 ? "high" : undefined}
           />
         ) : (
           <div
@@ -183,13 +197,25 @@ const galleryStyle = isImageGallery
     videos.forEach((video) => observer.observe(video));
   }
 
-  updateAutoplay();
-  reduceMotion.addEventListener("change", updateAutoplay);
+  async function startAutoplay() {
+    const leadVideo = document.querySelector<HTMLVideoElement>(".video-row:first-child video");
+    if (leadVideo?.poster) {
+      const poster = new Image();
+      poster.src = leadVideo.poster;
+      await poster.decode().catch(() => {});
+      // Let the player paint its poster before it starts fetching video.
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      });
+    }
+    updateAutoplay();
+    reduceMotion.addEventListener("change", updateAutoplay);
+  }
+
+  void startAutoplay();
 </script>
 
 <style>
-  @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap");
-
   :global(main:has(> .work)) {
     padding-bottom: var(--header-padding-block);
   }

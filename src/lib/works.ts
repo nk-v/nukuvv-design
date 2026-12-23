@@ -3,6 +3,8 @@ import { getCollection } from 'astro:content';
 export const withBase = (path: string) =>
   `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${path.replace(/^\//, '')}`;
 
+export const workHref = (slug: string) => withBase(`work/${slug}/`);
+
 const workVideoUrls = import.meta.glob<string>('/src/assets/works/*/videos/*.{mp4,webm}', {
   eager: true,
   import: 'default',

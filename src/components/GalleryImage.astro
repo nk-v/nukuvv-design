@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
-import { getWorkVideoUrl, withBase } from "../lib/works";
+import { getWorkVideoUrl, workHref } from "../lib/works";
 
 interface Props {
   work: CollectionEntry<"works">;
@@ -16,7 +16,8 @@ const { columnSpan = 1, cover, previewVideo, title } = work.data;
   class="item"
   data-work
   aria-label={title}
-  href={withBase(`work/${work.id}`)}
+  href={workHref(work.id)}
+  data-astro-prefetch="viewport"
   style={{ "--column-span": columnSpan, "--desktop-order": desktopOrder }}
 >
   <div class="image">

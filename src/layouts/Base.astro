@@ -66,6 +66,7 @@ const measurementId = import.meta.env.PROD
     {description && <meta property="og:description" content={description} />}
     {ogUrl && <meta property="og:image" content={ogUrl} />}
     <link rel="icon" href={withBase("favicon.svg")} type="image/svg+xml" />
+    <slot name="head" />
   </head>
   <body>
     <div class="topbar-sticky">
