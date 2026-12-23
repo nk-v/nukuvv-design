@@ -124,6 +124,7 @@ const measurementId = import.meta.env.PROD
       const nav = bar?.querySelector("nav");
       const navToggle = nav?.querySelector<HTMLButtonElement>(".nav-toggle");
       const navLinks = nav?.querySelector(".nav-links");
+      const mobileHeader = matchMedia("(width < 768px)");
       if (nav && navToggle && navLinks) {
         const isOpen = () => navToggle.getAttribute("aria-expanded") === "true";
         const closeMenu = () => navToggle.setAttribute("aria-expanded", "false");
@@ -147,7 +148,7 @@ const measurementId = import.meta.env.PROD
           closeMenu();
           navToggle.focus();
         });
-        matchMedia("(width < 768px)").addEventListener("change", closeMenu);
+        mobileHeader.addEventListener("change", closeMenu);
       }
       const scrollTopLinks = bar?.querySelectorAll<HTMLAnchorElement>(
         '[data-scroll-top], nav a[aria-current="page"]',
@@ -181,6 +182,45 @@ const measurementId = import.meta.env.PROD
         };
         let hidden = false;
         let scrollEdge = scrollPosition();
+        const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+        let offset = 0;
+        let frame = 0;
+        const finishSlide = () => {
+          cancelAnimationFrame(frame);
+          bar.classList.remove("topbar--sliding");
+          bar.style.removeProperty("--topbar-offset");
+          offset = hidden ? -100 : 0;
+        };
+        mobileHeader.addEventListener("change", finishSlide);
+        reduceMotion.addEventListener("change", finishSlide);
+
+        const slide = () => {
+          const target = hidden ? -100 : 0;
+          if (!mobileHeader.matches || reduceMotion.matches || offset === target) {
+            finishSlide();
+            return;
+          }
+
+          // WebKit can jump to the end of a transform transition when the
+          // browser toolbar resizes the viewport. Set each mobile frame directly.
+          cancelAnimationFrame(frame);
+          const from = offset;
+          const start = performance.now();
+          bar.classList.add("topbar--sliding");
+          bar.style.setProperty("--topbar-offset", `${from}%`);
+          const step = (time: number) => {
+            const progress = Math.max(0, Math.min((time - start) / 200, 1));
+            if (progress === 1) {
+              finishSlide();
+              return;
+            }
+            const eased = 1 - (1 - progress) ** 3;
+            offset = from + (target - from) * eased;
+            bar.style.setProperty("--topbar-offset", `${offset}%`);
+            frame = requestAnimationFrame(step);
+          };
+          frame = requestAnimationFrame(step);
+        };
         window.addEventListener(
           "scroll",
           () => {
@@ -196,6 +236,7 @@ const measurementId = import.meta.env.PROD
             hidden = shouldHide;
             scrollEdge = y;
             bar.classList.toggle("topbar--hidden", hidden);
+            slide();
           },
           { passive: true },
         );
@@ -277,7 +318,8 @@ const measurementId = import.meta.env.PROD
     padding-block: var(--header-padding-block);
     background: #fff;
     line-height: 1.2;
-    transform: translateY(0);
+    --topbar-target: 0%;
+    transform: translateY(var(--topbar-offset, var(--topbar-target)));
   }
   @media (prefers-reduced-motion: no-preference) {
     .topbar {
@@ -285,8 +327,14 @@ const measurementId = import.meta.env.PROD
       transition: transform 0.2s ease;
     }
   }
-  .topbar--hidden:not(:focus-within, :has(.nav-toggle[aria-expanded="true"])) {
-    transform: translateY(-100%);
+  .topbar--sliding {
+    transition: none;
+  }
+  .topbar--hidden {
+    --topbar-target: -100%;
+  }
+  .topbar:is(:focus-within, :has(.nav-toggle[aria-expanded="true"])) {
+    transform: translateY(0);
   }
   .brand {
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;

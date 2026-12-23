@@ -26,19 +26,20 @@ for (const path of ['./', './cv', './work/hands']) {
 test.describe('mobile top bar', () => {
   test.use({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true });
 
-  test('animates in both directions without reversing for tiny scroll changes', async ({ page }) => {
+  test('animates through viewport height changes and ignores tiny scroll reversals', async ({ page }) => {
     await page.goto('./');
     const bar = page.getByRole('banner');
     const bottom = () => bar.evaluate((el) => el.getBoundingClientRect().bottom);
-    await bar.evaluate((el: HTMLElement) => {
+    const positions = await bar.evaluateHandle((el) => {
       document.body.style.minHeight = '5000px';
-      const transitions: string[] = [];
-      el.addEventListener('transitionend', (event) => {
-        if (event.target === el && event.propertyName === 'transform') {
-          transitions.push(el.classList.contains('topbar--hidden') ? 'hide' : 'show');
-          el.dataset.testTransitions = transitions.join(' ');
-        }
-      });
+      const positions = new Set<number>();
+      const sample = () => {
+        const { bottom, height } = el.getBoundingClientRect();
+        if (bottom > 1 && bottom < height - 1) positions.add(Math.round(bottom));
+        requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+      return positions;
     });
 
     const scrollTo = (y: number) => page.evaluate(async (position) => {
@@ -50,16 +51,20 @@ test.describe('mobile top bar', () => {
 
     const height = await bottom();
     await scrollTo(800);
+    await page.setViewportSize({ width: 390, height: 720 });
+    await positions.evaluate((values) => values.clear());
     for (const y of [798, 796, 794]) {
       await scrollTo(y);
       await expect(bar).toHaveClass(/topbar--hidden/, { timeout: 500 });
     }
-    await expect(bar).toHaveAttribute('data-test-transitions', 'hide');
     await expect.poll(bottom).toBeLessThanOrEqual(0);
+    expect(await positions.evaluate((values) => values.size)).toBeGreaterThanOrEqual(2);
 
     await scrollTo(792);
-    await expect(bar).toHaveAttribute('data-test-transitions', 'hide show');
+    await page.setViewportSize({ width: 390, height: 664 });
+    await positions.evaluate((values) => values.clear());
     await expect.poll(bottom).toBe(height);
+    expect(await positions.evaluate((values) => values.size)).toBeGreaterThanOrEqual(2);
 
     await scrollTo(794);
     await expect(bar).not.toHaveClass(/topbar--hidden/, { timeout: 500 });
